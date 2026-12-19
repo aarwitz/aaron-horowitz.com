@@ -1,14 +1,15 @@
 # aaron-horowitz.com
 
 Aaron Horowitz's site: a robot build log, a few earlier projects, and a resume.
-Plain static HTML served by GitHub Pages from the root of `main`. No build step, no backend.
+Plain static HTML served by Cloudflare Pages (project `aaron-horowitz`). No build step, no backend.
+The repo lives on GitHub, but pushing does not deploy: run `scripts/deploy.sh`.
 
 ## Add a robot log entry
 
 1. `cp log/_template.html log/YYYY-MM-<slug>.html` and follow the comment at the top.
 2. Put media in `log/media/` (already exempted from Git LFS in `.gitattributes`).
 3. Add a card at the top of the "Robot log" list in `index.html`.
-4. `scripts/check-site.sh`, then commit and push `main`.
+4. Commit, then `scripts/deploy.sh` (runs `check-site.sh`, uploads HEAD via RSL). Push `main` to keep GitHub in sync.
 
 ## Preview locally
 

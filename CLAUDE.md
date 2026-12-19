@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Static personal site served by GitHub Pages from the root of `main` (custom domain aaron-horowitz.com, via the `CNAME` file; DNS is on Cloudflare). Deploy = push `main`; run `scripts/check-site.sh` first. See `README.md` for adding a robot log entry.
+Static personal site served by Cloudflare Pages, project `aaron-horowitz` (domains aaron-horowitz.com and www; domain, DNS and hosting all in Aaron's Cloudflare account). Pushing to GitHub does NOT deploy. Deploy = commit, then `scripts/deploy.sh` (uploads HEAD from RSL with wrangler; RSL holds the API token). Only deploy with Aaron's approval. See `README.md` for adding a robot log entry.
 
 ## Layout
 - `index.html`: intro, Robot log (newest first), Earlier work, About.
@@ -10,7 +10,7 @@ Static personal site served by GitHub Pages from the root of `main` (custom doma
 
 ## Rules
 - Every number about the robot must trace to `FACTS.md` in the robot repo. If it doesn't, leave it out.
-- Git LFS gotcha: GitHub Pages serves LFS pointers as-is. Any `.webm/.mp4/.pdf/.gif` a page uses needs a `-filter -diff -merge -text` line in `.gitattributes` (everything under `log/media/` already has one). `check-site.sh` catches staged pointers.
+- Git LFS gotcha: deploys upload the working-tree files, so an LFS pointer would ship as-is. Cloudflare Pages also rejects files over 25 MiB. Any `.webm/.mp4/.pdf/.gif` a page uses needs a `-filter -diff -merge -text` line in `.gitattributes` (everything under `log/media/` already has one). `check-site.sh` catches staged pointers.
 - Retired content (essays, blog, notes, comments/CMS Worker) lives in the old private repo `aarwitz/aarwitz.github.io`, branch `archive/full-site-2026-12`. Don't bring it back unless Aaron asks.
 
 See ~/repos/CLAUDE.md for standing rules.
