@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fine-tuning π0 to pick up a sock — Aaron Horowitz</title>
+    <meta name="description" content="LoRA fine-tune of Physical Intelligence's π0 on 50 teleoperated demonstrations, running closed-loop on a self-built ROS2 mobile manipulator.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+        code { color: #79c0ff; font-size: .9em; }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+<div class="max-w-3xl mx-auto">
+    <div id="site-header"></div>
+
+    <article>
+        <p class="text-sm text-gray-500">Robot log · Stage 2 · July–August 2026</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Fine-tuning π0 to pick up a sock</h1>
+        <p class="text-sm text-gray-400 mb-6">
+            Self-built ROS2 mobile manipulator (Jetson Orin, Waveshare RoArm M2-S, 4-DOF, RealSense D455) ·
+            <a href="https://github.com/aarwitz/CleaningRobot" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Source on GitHub</a>
+        </p>
+
+        <figure class="mb-6">
+            <img src="../RobotTrain_PI_Attempt1.jpg" alt="Robot arm during an early π0 sock-picking attempt" class="w-full rounded-lg border border-gray-800">
+            <figcaption class="mt-2 text-center text-sm text-gray-500">An early π0 sock-picking attempt.</figcaption>
+        </figure>
+
+        <ul class="list-disc pl-6 space-y-2 text-gray-300">
+            <li>The <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> worked in my apartment but was brittle to new objects and lighting. Physical Intelligence's π0 models promised semantic understanding that carries to new places, with fine-tuning available, so I put a learned policy in the loop.</li>
+            <li>LoRA fine-tuned π0 (Physical Intelligence's base VLA checkpoint) on 50 teleoperated demonstrations of a single task: picking up a sock. About 11 minutes of robot time and $4 of rented A40 GPU time.</li>
+            <li>The policy sees one RGB camera, four floats of proprioception (x, y, z, gripper) and the fixed prompt "pick up the sock". No depth, no object detector, no history.</li>
+            <li>This is a single-task fine-tune on a small dataset, not a research result. The value is in having built and run the full pipeline myself: teleop → data collection → LeRobot conversion → LoRA fine-tune → closed-loop inference on real hardware.</li>
+        </ul>
+
+        <h2>Teleop and the gripper problem</h2>
+        <p class="text-gray-300">
+            I teleoperate from a web page with WASD keys. The arm's vendor "move to XYZ" command turned out to be blocking and could wedge the controller if streamed too fast; a non-blocking setpoint command plus server-side acceleration limiting fixed that. The gripper only moves one jaw against a fixed backstop, so picking a scrunched sock from directly above doesn't work. What works is a lateral sweep that drags the sock into the fixed jaw while descending, verified with the gripper servo's torque reading as a crude force sensor.
+        </p>
+
+        <h2>Data, training, and what the policy gets</h2>
+        <p class="text-gray-300">
+            50 episodes (6,808 frames at 15.5 Hz) converted to LeRobot format, cartesian actions padded into π0's action space, LoRA trained for 5,000 steps. At inference the policy returns a 50-step action chunk (~3.3 s of motion), executed on the same command topic the keyboard teleop uses, with the same E-STOP gating.
+        </p>
+
+        <h2>Results: a real grasp, not yet a reliable skill</h2>
+        <p class="text-gray-300">
+            In the first live session (July 24) I ran three attempts. Attempt 1 nearly grasped, closed about 30 mm too high and knocked the sock away. Attempt 2 picked the sock and cycled pick-and-place repeatedly, but it was running un-commanded (an unverified stop had left the policy executing), so I don't count it as a clean trial. Attempt 3, recorded in a rosbag, grasped the sock 3 s in and lifted it, then released it about 40 mm up, re-descended and froze.
+        </p>
+        <p class="text-gray-300 mt-3">
+            In early informal trials in August, including a second checkpoint that added the wrist camera, the policy mostly froze instead of grasping, which is what led me to the data-curation lesson below. I haven't run a proper evaluation, so I'm not quoting a success rate. Before I did, I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>: agent harnesses had become the more practical way to get a robot doing useful things in a new home.
+        </p>
+
+        <h2>What I took away from it</h2>
+        <ul class="list-disc pl-6 space-y-2 text-gray-300">
+            <li>Pretrained generality is real and cheap to tap: 11 minutes of demonstrations on an embodiment π0 had never seen still produced a working visuomotor pick, at least once.</li>
+            <li>Zero-shot cross-embodiment doesn't work; fine-tuning bridges the gap with a config file, not a new model.</li>
+            <li>Don't curate away failures in the training data. A policy that never sees recovery states has no way to express "something went wrong."</li>
+            <li>Verify state; never trust your own success message. That discipline is what surfaced the discrepancy above instead of hiding it.</li>
+        </ul>
+    </article>
+
+    <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
+</div>
+<script src="../include_header.js" defer></script>
+</body>
+</html>

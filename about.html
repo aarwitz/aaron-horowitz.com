@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Me — Aaron Horowitz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Optima';
+            font-weight: 400;
+            font-size: 17px;
+            line-height: 1.7;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4">
+    <div class="max-w-5xl mx-auto sm:p-4 lg:p-8">
+        <!-- Header -->
+        <div id="site-header"></div>
+        <main class="bg-[#161b22] rounded-lg shadow-lg p-6">
+            <div class="flex flex-col md:flex-row gap-6 items-start mb-6">
+                <div class="flex flex-col gap-4 flex-shrink-0">
+                    <img src="headshot.jpg" alt="Headshot of Aaron Horowitz" class="w-48 h-48 rounded-lg object-cover shadow-lg">
+                    <img src="aaron-outdoors.jpg" alt="Aaron Horowitz on a mountain trail" class="w-48 h-auto rounded-lg shadow-lg">
+                </div>
+                <div class="flex-1">
+                    <p class="text-lg text-gray-300" style="font-family: 'Courier New', Courier;">
+                        Hi, I'm Aaron 👋. I made this website to log what I build, mostly a robot I'm building at home.
+                I work as a software engineer.
+                I've been involved in dataset labeling, model training, and writing the APIs and front-ends to deploy those models to apps used on factory floors.
+                I have also worked on projects integrating robots and 3D vision.
+                <br><br>
+                From June 2022 through May 2026, I worked at Cognex, where I integrated vision algorithms into C++ firmware and created C#/WPF desktop apps to expose functionality to customers in the In-Sight Vision Suite.
+                <br><br>
+                As for degrees, I earned a B.S. in Business Administration and an M.S. in Mechanical Engineering.
+                While studying engineering, I was a research assistant at the BU Robotics Lab, where I learned the basics of labeling large datasets, sensor fusion, and computer vision.
+                </p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="include_header.js" defer></script>
+</body>
+</html>

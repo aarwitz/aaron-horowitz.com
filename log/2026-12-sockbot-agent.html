@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sockbot: an AI agent that runs the robot through tools — Aaron Horowitz</title>
+    <meta name="description" content="An AI agent picks things up off my floor by calling tools that report what they measured. No tool is allowed to say a pickup worked.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+        code { color: #79c0ff; font-size: .9em; }
+        pre { background: #161b22; border: 1px solid #21262d; border-radius: .5rem; padding: .9rem 1rem; overflow-x: auto; font-size: .85rem; line-height: 1.5; color: #c9d1d9; }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+<div class="max-w-3xl mx-auto">
+    <div id="site-header"></div>
+
+    <article>
+        <p class="text-sm text-gray-500">Robot log · Stage 3 · December 2026</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Sockbot: an AI agent that runs my robot through tools</h1>
+        <p class="text-sm text-gray-400 mb-6">Jetson Orin, Waveshare RoArm-M2-S arm with a claw, mecanum base, wrist and front cameras</p>
+
+        <figure class="mb-6">
+            <img src="media/sockbot-first-run-sock-held.jpg" alt="Front-camera view: the robot's claw holds a white sock in front of a wicker basket" class="w-full rounded-lg border border-gray-800">
+            <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run, Dec 2: the front camera's picture right after the pickup, which the agent used to judge it held.</figcaption>
+        </figure>
+
+        <p class="text-gray-300">
+            After a <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> that wouldn't generalize and a <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a>, I changed approach. Instead of one learned policy doing everything, an AI agent (Claude) runs the robot one step at a time: look, choose a target, run one operation, check what happened, log it, repeat. My job is the part it works with: the tools, the safety around them, and the records.
+        </p>
+
+        <h2>Tools that report, never claim</h2>
+        <p class="text-gray-300">
+            The agent gets about fifteen tools: look, locate, pick, carry, drop, drive, wipe, say, ask, stop and a few more. Each makes one attempt and returns what it measured, with pictures. None retries, and none says a pickup worked, because a finished move doesn't prove anything. The agent has to judge each attempt from the claw angle, the claw load and before/after pictures, and log the result with its evidence. A second model, not shown the first judgment, can re-judge an attempt from the pictures alone.
+        </p>
+<pre>agent ── tools ──┐
+                 ├─→ robot server ─→ safety checks ─→ arm
+Quest ── page ───┘         ├─→ wheel program ─→ base
+                           └─→ cameras</pre>
+        <p class="text-gray-300 mt-3">
+            Around that: a safety layer between every command and the arm; a separate wheel program that stops the base if the server exits, freezes or goes quiet; a hold that makes every moving tool refuse until it's lifted; a live web page showing both cameras, what the agent aimed at, and what it says and asks; Meta Quest 3 teleop with recording and replay; and voice missions ("Hey Jarvis, …"), with wake word and speech-to-text running on the robot.
+        </p>
+
+        <figure class="my-6">
+            <video controls playsinline muted preload="metadata" poster="media/sockbot-vr-teleop-octopus-poster.jpg" class="w-full rounded-lg border border-gray-800">
+                <source src="media/sockbot-vr-teleop-octopus.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Headset teleop with a Meta Quest 3: picking up my dog's octopus toy and putting it in her basket.</figcaption>
+        </figure>
+
+        <h2>The first autonomous run</h2>
+        <p class="text-gray-300">
+            December 2. Mission: pick up the white sock with the grey toe about 600 mm ahead and put it in the wicker basket by the sofa; leave the fluffy white thing alone. The agent drove 200 mm, hovered, and held the sock on the first try (jaw at 3.016, claw load 168). It carried it to the basket, reached over the rim and let go. Total: 3 min 37 s, 36 tool calls, about $1.57.
+        </p>
+        <p class="text-gray-300 mt-3">
+            It logged the delivery as <em>unclear</em>, which was correct: the claw read empty and the sock wasn't on the floor, but neither camera can see into that basket. I looked, and it was in. Then, with the arm over the basket, the wrist picture showed my dog's head close by. The agent called <code>stop</code> on its own, waited until the dog was gone, and opened the claw without moving the arm.
+        </p>
+
+        <h2>Where it stands</h2>
+        <p class="text-gray-300">
+            Between December 1 and 17 the attempt log recorded 64 pickup attempts on about 20 household objects (socks, sponges, plushies, a dog toy, a ball), plus 15 floor-wiping attempts. That's a development log, not an evaluation: objects, methods and code changed along the way, so I'm not quoting a success rate. Next is a fixed set of objects and start positions, judged the same way every time.
+        </p>
+    </article>
+
+    <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
+</div>
+<script src="../include_header.js" defer></script>
+</body>
+</html>
