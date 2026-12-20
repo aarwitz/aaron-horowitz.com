@@ -17,7 +17,7 @@ scripts/check-site.sh
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
 git ls-files \
-  | grep -vE '^(README\.md|AGENTS\.md|CLAUDE\.md|scripts/|\.gitattributes|\.gitignore|log/_template\.html|CNAME|\.nojekyll)$' \
+  | grep -vE '^(scripts/.*|README\.md|AGENTS\.md|CLAUDE\.md|\.gitattributes|\.gitignore|log/_template\.html|CNAME|\.nojekyll)$' \
   > "$list"
 
 remote_dir=site-deploy/aaron-horowitz.com
