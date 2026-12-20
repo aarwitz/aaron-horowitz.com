@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 test -f .nojekyll || { echo "missing .nojekyll"; exit 1; }
 git diff --check
+python3 scripts/sync-header.py --check
 python3 - <<'PY'
 import os, re, subprocess, sys
 files = set(subprocess.run(['git','ls-files','--cached','--others','--exclude-standard'],

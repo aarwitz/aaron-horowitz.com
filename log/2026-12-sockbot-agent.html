@@ -16,7 +16,23 @@
 </head>
 <body class="p-3 sm:p-6">
 <div class="max-w-3xl mx-auto">
-    <div id="site-header"></div>
+    <div id="site-header"><!-- generated from header.html by scripts/sync-header.py -->
+<style>
+  .site-nav { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem 1.5rem; padding:.5rem 0 1.25rem; margin-bottom:1.5rem; border-bottom:1px solid #21262d; }
+  .site-nav .brand { font-family: Inter, system-ui, sans-serif; font-weight:700; font-size:1.25rem; color:#f0f6fc; text-decoration:none; letter-spacing:.01em; }
+  .site-nav .links { display:flex; flex-wrap:wrap; gap:1.25rem; font-size:.95rem; }
+  .site-nav .links a { color:#8b949e; text-decoration:none; }
+  .site-nav .links a:hover { color:#58a6ff; }
+</style>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="../index.html">Aaron Horowitz</a>
+  <div class="links">
+    <a href="../AaronHorowitzResume.pdf">Resume</a>
+    <a href="https://github.com/aarwitz" target="_blank" rel="noopener">GitHub</a>
+    <a href="../about.html">About Me</a>
+  </div>
+</nav>
+</div><!-- /site-header -->
 
     <article>
         <p class="text-sm text-gray-500">Robot log · Stage 3</p>
@@ -60,6 +76,5 @@
 
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
 </div>
-<script src="../include_header.js" defer></script>
 </body>
 </html>

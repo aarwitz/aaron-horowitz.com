@@ -14,8 +14,10 @@ The repo lives on GitHub, but pushing does not deploy: run `scripts/deploy.sh`.
 ## Preview locally
 
 ```bash
-python3 -m http.server   # http://localhost:8000 (the header is fetched, so file:// won't work)
+python3 -m http.server   # http://localhost:8000
 ```
+
+The nav bar is copied into every page. To change it, edit `header.html`, then run `python3 scripts/sync-header.py`.
 
 The older essays, blog, notes and the comments/CMS backend were retired in Dec 2026.
 They are kept on the local branch `archive/full-site-2026-12` and in git history.

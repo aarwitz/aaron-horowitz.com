@@ -6,7 +6,7 @@ Static personal site served by Cloudflare Pages, project `aaron-horowitz` (domai
 - `index.html`: intro, Robot log (newest first), Earlier work, About.
 - `log/`: one page per robot update; `log/_template.html` is the starting point (never link to it). Media goes in `log/media/`.
 - Earlier work pages: `TextBasedPseudolabeling.html`, `QuadcopterPID.html`, `CameraCalibration.html`.
-- `header.html` + `include_header.js`: shared nav, fetched at runtime. Nav links marked `data-local` are resolved relative to the site root so pages in subfolders work.
+- `header.html`: shared nav. It is baked into every page (no runtime fetch, so no layout jump). After editing it, run `python3 scripts/sync-header.py`; links marked `data-local` get `../` prefixes for pages in subfolders. `check-site.sh` fails if any page is stale.
 
 ## Rules
 - Every number about the robot must trace to `FACTS.md` in the robot repo. If it doesn't, leave it out.
