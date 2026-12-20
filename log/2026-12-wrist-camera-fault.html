@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The wrist camera that went quiet — Aaron Horowitz</title>
-<meta name="description" content="Sockbot's wrist camera stopped sending frames with no errors anywhere. Logs, then the OS, then a multimeter traced it to one cracked resistor on a power rail.">
+<meta name="description" content="Sockbot's wrist camera stopped sending frames with no errors anywhere. I went from the logs to the OS to a multimeter and found one cracked resistor on a power rail.">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,24 +25,24 @@ pre { background: #161b22; border: 1px solid #21262d; border-radius: .5rem; padd
 
 <figure class="mb-6">
 <img src="media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box and arrow on a cracked surface-mount resistor next to a regulator" class="w-full rounded-lg border border-gray-800">
-<figcaption class="mt-2 text-center text-sm text-gray-500">The cause: a cracked resistor in the feedback divider of one of the camera's three power regulators.</figcaption>
+<figcaption class="mt-2 text-center text-sm text-gray-500">A cracked resistor in the feedback divider of one of the camera's three power regulators.</figcaption>
 </figure>
 
 <p class="text-gray-300">
-The wrist camera stopped delivering pictures. Nothing crashed and nothing logged an error. The server asked for frames and timed out every 15 seconds. I worked from the logs down to the hardware, ruling out one layer at a time.
+The wrist camera stopped giving me pictures. Nothing crashed and nothing logged an error. The server would ask for frames and time out every 15 seconds. I went from the logs down to the hardware, one layer at a time.
 </p>
 
 <h2>1. When did it break?</h2>
 <pre>grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": true'  | tail -1   # 14 Dec 17:22
 grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": false' | head -1   # 16 Dec 23:17</pre>
 <p class="text-gray-300 mt-3">
-Working on the 14th, failing from the 16th, and nothing used the camera in between. In that window the robot got a new shell and a rear bin, and a new arm move started swinging behind the robot. So I had a physical suspect before touching anything.
+It worked on the 14th and was failing from the 16th, and nothing used the camera in between. In that window the robot got a new shell and a rear bin, and I'd added an arm move that swings behind the robot. So I already suspected something physical.
 </p>
 
 <h2>2. Did my code change?</h2>
 <pre>git log --format='%h %ad' -- sockbot/cameras.py   # last change 6 Dec
 git diff --stat -- sockbot/cameras.py              # nothing uncommitted</pre>
-<p class="text-gray-300 mt-3">No. Same code as when it worked.</p>
+<p class="text-gray-300 mt-3">No, it's the same code as when it worked.</p>
 
 <h2>3. Does the OS see it, and does the kernel complain?</h2>
 <pre>lsusb -t                                      # uvcvideo, 480M, behind a hub
@@ -50,7 +50,7 @@ ls -l /dev/v4l/by-id/                          # stable name → /dev/video6
 journalctl -k -b | grep -iE 'usb 1-|uvc'       # no resets, disconnects or errors
 fuser /dev/video6                              # only the robot server</pre>
 <p class="text-gray-300 mt-3">
-Found at full speed with the right driver, and silent. A bad cable is usually noisy: errors, resets, re-detection. This wasn't.
+The OS found it at full speed with the right driver, and the kernel had nothing to say. A bad cable usually shows up as errors, resets or the device reconnecting, and there was none of that.
 </p>
 
 <h2>4. Take my software out of the picture</h2>
@@ -60,33 +60,33 @@ cap.set(3, 320); cap.set(4, 240)        # smallest compressed format
 cap.get(cv2.CAP_PROP_FPS)               # 30, settings read back normally
 ok, frame = cap.read()                  # False: select() timeout</pre>
 <p class="text-gray-300 mt-3">
-The camera opened, answered every settings query and started streaming, then sent nothing, in three formats including the smallest. That ruled out my code, USB bandwidth and bad settings. A full power-off didn't help, and unplugging and replugging at the host re-enumerated cleanly, so the port and plug were fine.
+The camera opened, answered every settings query and started streaming, but never sent a frame, in three formats including the smallest one. So it wasn't my code, USB bandwidth or bad settings. A full power cycle didn't help, and unplugging and replugging at the host re-enumerated cleanly, so the port and plug were fine.
 </p>
 <p class="text-gray-300 mt-3">
-That left the camera itself. Its USB bridge chip was alive and answering, but had no image to send. So the fault was between the bridge and the image sensor.
+That left the camera itself. Its USB bridge chip was alive and answering but didn't have an image to send, so the problem was somewhere between the bridge and the image sensor.
 </p>
 
 <h2>5. The multimeter</h2>
 <figure class="my-6">
 <img src="media/wrist-camera-board-back.jpg" alt="Back of the camera's circuit board: the USB bridge chip, three small regulators with inductors, and SYNC and power headers" class="w-full rounded-lg border border-gray-800">
-<figcaption class="mt-2 text-center text-sm text-gray-500">Back of the camera board. Three small switching regulators make the sensor's supply rails.</figcaption>
+<figcaption class="mt-2 text-center text-sm text-gray-500">Back of the camera board, with three small switching regulators for the sensor's supply rails.</figcaption>
 </figure>
 <p class="text-gray-300">
-The back of the board has three regulators, each making one of the sensor's supply rails. I measured each output. One read 0.8 V where it should read 1.6 V. Under magnification, a resistor next to that regulator was cracked.
+There are three regulators on the back of the board, each making one of the sensor's supply rails. I measured each output and one read 0.8 V where it should have been 1.6 V. Under magnification, a resistor next to that regulator was cracked.
 </p>
 <p class="text-gray-300 mt-3">
-That resistor is part of the regulator's feedback divider: two resistors that scale the output down to a feedback pin, which the chip holds at a fixed reference voltage. The divider ratio sets the output. If the lower resistor opens, the feedback pin sees the full output, so the chip regulates the output down to its reference voltage. On a regulator with a 0.8 V reference, that's exactly the 0.8 V I measured. The sensor sat on half its supply voltage: enough for nothing to look broken, not enough to capture an image.
+That resistor is part of the regulator's feedback divider. Two resistors scale the output down to a feedback pin, and the chip adjusts its output to keep that pin at a fixed reference voltage, so the ratio of the two resistors sets the output. If the bottom resistor opens up, the feedback pin sees the whole output and the chip drives the output down to the reference voltage. With a 0.8 V reference that's exactly the 0.8 V I measured. The sensor was getting half its supply voltage, which was enough that nothing looked broken but not enough to actually capture an image.
 </p>
 <p class="text-gray-300 mt-3">
-It fits the timeline. A small surface-mount resistor cracks easily from a knock or board flex, and the camera was handled during the shell rebuild and swung by the new arm move.
+This lines up with the timeline. Small surface-mount resistors crack pretty easily from a knock or the board flexing, and the camera got handled during the shell rebuild and was getting swung around by the new arm move.
 </p>
 
 <h2>What I'm changing</h2>
 <p class="text-gray-300">
-The worse bug wasn't the resistor. The robot ran for three days with a dead wrist camera and never said so: tasks carried on and judged grips without it. So the robot now gets a health check at startup and before each task that asks every sensor for a real frame, not just whether it's plugged in. Tasks declare which sensors they need, and the robot says plainly when one is down. On the hardware side: strain relief and a service loop on the arm cable, and a limit on how far the arm can swing.
+What bothers me more is that the robot ran for three days with a dead wrist camera and never said anything. Tasks kept going and judged grips without it. So now there's a health check at startup and before every task that asks each sensor for an actual frame instead of just checking that it's plugged in. Tasks list which sensors they need, and the robot tells me when one is down. On the hardware side I'm adding strain relief and a service loop on the arm cable, and limiting how far the arm can swing.
 </p>
 <p class="text-gray-300 mt-3">
-Next for the camera: replace the resistor and re-measure the rail, or swap the camera.
+For the camera itself, I'll either replace the resistor and measure the rail again or just swap in a new camera.
 </p>
 </article>
 

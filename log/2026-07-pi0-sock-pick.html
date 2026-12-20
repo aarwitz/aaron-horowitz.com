@@ -30,37 +30,40 @@
             <figcaption class="mt-2 text-center text-sm text-gray-500">An early π0 sock-picking attempt.</figcaption>
         </figure>
 
-        <ul class="list-disc pl-6 space-y-2 text-gray-300">
-            <li>The <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> worked in my apartment but was brittle to new objects and lighting. Physical Intelligence's π0 models promised semantic understanding that carries to new places, with fine-tuning available, so I put a learned policy in the loop.</li>
-            <li>LoRA fine-tuned π0 (Physical Intelligence's base VLA checkpoint) on 50 teleoperated demonstrations of a single task: picking up a sock. About 11 minutes of robot time and $4 of rented A40 GPU time.</li>
-            <li>The policy sees one RGB camera, four floats of proprioception (x, y, z, gripper) and the fixed prompt "pick up the sock". No depth, no object detector, no history.</li>
-            <li>This is a single-task fine-tune on a small dataset, not a research result. The value is in having built and run the full pipeline myself: teleop → data collection → LeRobot conversion → LoRA fine-tune → closed-loop inference on real hardware.</li>
-        </ul>
-
-        <h2>Teleop and the gripper problem</h2>
         <p class="text-gray-300">
-            I teleoperate from a web page with WASD keys. The arm's vendor "move to XYZ" command turned out to be blocking and could wedge the controller if streamed too fast; a non-blocking setpoint command plus server-side acceleration limiting fixed that. The gripper only moves one jaw against a fixed backstop, so picking a scrunched sock from directly above doesn't work. What works is a lateral sweep that drags the sock into the fixed jaw while descending, verified with the gripper servo's torque reading as a crude force sensor.
-        </p>
-
-        <h2>Data, training, and what the policy gets</h2>
-        <p class="text-gray-300">
-            50 episodes (6,808 frames at 15.5 Hz) converted to LeRobot format, cartesian actions padded into π0's action space, LoRA trained for 5,000 steps. At inference the policy returns a 50-step action chunk (~3.3 s of motion), executed on the same command topic the keyboard teleop uses, with the same E-STOP gating.
-        </p>
-
-        <h2>Results: a real grasp, not yet a reliable skill</h2>
-        <p class="text-gray-300">
-            In the first live session (July 24) I ran three attempts. Attempt 1 nearly grasped, closed about 30 mm too high and knocked the sock away. Attempt 2 picked the sock and cycled pick-and-place repeatedly, but it was running un-commanded (an unverified stop had left the policy executing), so I don't count it as a clean trial. Attempt 3, recorded in a rosbag, grasped the sock 3 s in and lifted it, then released it about 40 mm up, re-descended and froze.
+            The <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> worked in my apartment but broke with new objects and lighting. Physical Intelligence's π0 models were supposed to understand scenes well enough to carry over to new places, and you could fine-tune them, so I tried putting a learned policy in the loop.
         </p>
         <p class="text-gray-300 mt-3">
-            In early informal trials in August, including a second checkpoint that added the wrist camera, the policy mostly froze instead of grasping, which is what led me to the data-curation lesson below. I haven't run a proper evaluation, so I'm not quoting a success rate. Before I did, I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>: agent harnesses had become the more practical way to get a robot doing useful things in a new home.
+            I LoRA fine-tuned π0 (Physical Intelligence's base VLA checkpoint) on 50 teleoperated demos of one task, picking up a sock. That was about 11 minutes of robot time and $4 of rented A40 GPU time. The policy gets one RGB camera, four numbers for the arm state (x, y, z and gripper) and the prompt "pick up the sock". No depth, no object detector and no history.
+        </p>
+        <p class="text-gray-300 mt-3">
+            This is a single-task fine-tune on a small dataset. The point for me was building and running the whole pipeline myself: teleop, data collection, conversion to LeRobot format, LoRA fine-tuning, and running the policy closed-loop on the robot.
         </p>
 
-        <h2>What I took away from it</h2>
+        <h2>Teleop and the gripper</h2>
+        <p class="text-gray-300">
+            I teleoperate from a web page with WASD keys. The arm's built-in "move to XYZ" command turned out to block, and if I sent commands too fast it could lock up the controller. Switching to a non-blocking setpoint command and limiting acceleration on the server fixed it. The gripper only moves one jaw, against a fixed backstop, so coming straight down on a scrunched-up sock doesn't work. What does work is sweeping sideways on the way down so the sock gets dragged into the fixed jaw. I check the grip with the gripper servo's torque reading as a rough force sensor.
+        </p>
+
+        <h2>Data and training</h2>
+        <p class="text-gray-300">
+            The 50 episodes (6,808 frames at 15.5 Hz) got converted to LeRobot format, with the cartesian actions padded out to fit π0's action space, and I trained the LoRA for 5,000 steps. At run time the policy returns 50 steps of actions at once (about 3.3 s of motion). Those go out on the same command topic the keyboard teleop uses, so the same E-STOP applies.
+        </p>
+
+        <h2>Results</h2>
+        <p class="text-gray-300">
+            The first live session was July 24, with three attempts. On attempt 1 it almost had it but closed about 30 mm too high and knocked the sock away. On attempt 2 it picked up the sock and kept cycling pick and place, but it turned out it was running when I hadn't told it to (a stop I never verified had left the policy going), so I don't count that one. Attempt 3 is recorded in a rosbag. It grabbed the sock 3 s in and lifted it, then dropped it about 40 mm up, went back down and froze.
+        </p>
+        <p class="text-gray-300 mt-3">
+            I did some informal trials in August, including a second checkpoint that also used the wrist camera. Mostly the policy froze instead of grabbing anything, and that's how I figured out the data problem below. I haven't done a proper evaluation, so I'm not giving a success rate. Before I got to one I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
+        </p>
+
+        <h2>What I learned</h2>
         <ul class="list-disc pl-6 space-y-2 text-gray-300">
-            <li>Pretrained generality is real and cheap to tap: 11 minutes of demonstrations on an embodiment π0 had never seen still produced a working visuomotor pick, at least once.</li>
-            <li>Zero-shot cross-embodiment doesn't work; fine-tuning bridges the gap with a config file, not a new model.</li>
-            <li>Don't curate away failures in the training data. A policy that never sees recovery states has no way to express "something went wrong."</li>
-            <li>Verify state; never trust your own success message. That discipline is what surfaced the discrepancy above instead of hiding it.</li>
+            <li>The pretrained model really does help, and it's cheap to use. 11 minutes of demos on a robot π0 had never seen got it to do a visual pick, at least once.</li>
+            <li>It doesn't work zero-shot on a new robot. Fine-tuning gets you there, and adapting it to my robot was mostly a config file.</li>
+            <li>Don't filter the failures out of your training data. I kept only clean demos, so the policy never saw what recovering from a miss looks like. I think that's a big part of why it froze.</li>
+            <li>Check the actual state of the robot instead of trusting your own success messages. That's how I caught what happened on attempt 2.</li>
         </ul>
     </article>
 

@@ -27,7 +27,7 @@
         </p>
 
         <p class="text-gray-300">
-            The first version of the robot was a traditional modular pipeline, every stage running on the Jetson: a detector I fine-tuned, depth-based 3D localization, a grasp-pose network, visual SLAM, 3D mapping and Nav2 navigation, all coordinated by a state machine that wanders, approaches a target, picks it and takes it to a basket.
+            The first version of the robot was a pretty standard modular pipeline, all running on the Jetson. A YOLOv8 model I fine-tuned finds things, depth gives me a 3D point for each one, GG-CNN predicts a grasp pose, and visual SLAM, nvblox and Nav2 handle getting around. A state machine runs the whole thing. It wanders until it sees something, drives up to it, picks it up and takes it to the basket.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
@@ -35,40 +35,40 @@
                 <video controls playsinline muted preload="metadata" poster="media/stage1-picking-bloopers-poster.jpg" class="w-full rounded-lg border border-gray-800 aspect-[9/16] object-cover">
                     <source src="media/stage1-picking-bloopers.mp4" type="video/mp4">
                 </video>
-                <figcaption class="mt-2 text-center text-sm text-gray-500">Picking, bloopers included: live YOLO detections in the viewer while the robot works.</figcaption>
+                <figcaption class="mt-2 text-center text-sm text-gray-500">Picking demo (bloopers for now). The viewer shows the YOLO detections live while the robot works.</figcaption>
             </figure>
             <figure>
                 <video controls playsinline muted preload="metadata" poster="media/stage1-grasp-pose-pointcloud-poster.jpg" class="w-full rounded-lg border border-gray-800 aspect-[9/16] object-cover">
                     <source src="media/stage1-grasp-pose-pointcloud.mp4" type="video/mp4">
                 </video>
-                <figcaption class="mt-2 text-center text-sm text-gray-500">A sock's point cloud with the predicted grasp pose drawn as axes, computed on the robot.</figcaption>
+                <figcaption class="mt-2 text-center text-sm text-gray-500">Point cloud of a sock with the grasp pose GG-CNN predicted, drawn as axes. All of it runs on the robot.</figcaption>
             </figure>
         </div>
 
-        <h2>What I built, in order</h2>
+        <h2>Timeline</h2>
         <ol class="list-decimal pl-6 space-y-2 text-gray-300">
-            <li><strong>Arm and grasping (Sept 2025).</strong> Serial control of the arm, scripted pick-and-place demos, then GG-CNN predicting grasp poses from the depth image.</li>
-            <li><strong>Detection and 3D (Oct 2025).</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash from images I collected and labeled, converted to ONNX and compiled to TensorRT (about 10x faster on the Jetson), running about 15 FPS in Isaac ROS. Each detection is cropped from aligned depth into an object point cloud and a 3D pick point in under 100 ms, streamed to a Three.js viewer I wrote.</li>
-            <li><strong>The base (Nov–Dec 2025).</strong> Motor control for the four-wheel mecanum chassis over I²C.</li>
-            <li><strong>Visual SLAM (Jan–Feb 2026).</strong> Isaac ROS cuVSLAM running alongside detection on an 8 GB Jetson, which meant fighting for GPU headroom.</li>
-            <li><strong>Mapping, navigation and behavior (June–July 2026).</strong> nvblox building the 3D map and Nav2 costmap, Nav2 driving the holonomic base end to end, and a behavior state machine (wander → approach → pick → basket) tying it together.</li>
+            <li><strong>Arm and grasping (Sept 2025).</strong> Got the arm working over serial and did some scripted pick-and-place, then added GG-CNN to predict grasp poses from the depth image.</li>
+            <li><strong>Detection and 3D (Oct 2025).</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash on images I collected and labeled myself. I converted them to ONNX and then TensorRT, which made them about 10x faster on the Jetson, and got around 15 FPS in Isaac ROS. For each detection I crop the aligned depth to get a point cloud of just the object and a 3D pick point, in under 100 ms. I also wrote a Three.js viewer so I could watch it all live.</li>
+            <li><strong>The base (Nov–Dec 2025).</strong> Motor control for the four mecanum wheels over I²C.</li>
+            <li><strong>Visual SLAM (Jan–Feb 2026).</strong> Isaac ROS visual SLAM (cuVSLAM) running next to detection. Fitting both on an 8 GB Jetson meant a lot of fighting over the GPU.</li>
+            <li><strong>Mapping, navigation and behavior (June–July 2026).</strong> nvblox for the 3D map and the Nav2 costmap, Nav2 driving the base, and the state machine (wander → approach → pick → basket) on top.</li>
         </ol>
 
         <figure class="my-6">
             <img src="media/stage1-wiring.png" alt="Wiring diagram: LiPo battery, power distribution board, buck converter, level converter, HiWonder motor driver, RoArm-M2-S, RealSense D455 and Jetson Orin Nano GPIO header" class="w-full rounded-lg border border-gray-800 bg-white">
-            <figcaption class="mt-2 text-center text-sm text-gray-500">The wiring: LiPo through a distribution board to the arm, motor driver and Jetson; motor driver on the Jetson's I²C through a level converter.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Wiring. The LiPo goes through a distribution board to the arm, motor driver and Jetson. The motor driver talks to the Jetson over I²C through a level shifter.</figcaption>
         </figure>
 
-        <h2>Why I moved on from it</h2>
+        <h2>Why I moved on</h2>
         <p class="text-gray-300">
-            It worked in our apartment. It wouldn't have worked in anyone else's without a lot more effort: each module was tuned to this home, and even big lighting changes inside our own apartment caused large drops in detection. Shipping it would have meant re-collecting and re-tuning for every new place. That's what pushed me toward models with real semantic understanding: first a vision-language-action policy (<a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">stage 2</a>), then an AI agent driving the robot through tools (<a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>).
+            It worked in our apartment, but every piece of it was tuned for our apartment. Even big lighting changes in our own place made detection drop off a lot. Getting it working in someone else's home would have meant collecting new data and re-tuning everything, and that doesn't scale. So I started looking at models that actually understand what they're looking at. First I tried a vision-language-action model (<a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">stage 2</a>), and then an AI agent driving the robot through tools (<a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>).
         </p>
 
         <figure class="mt-6">
             <video controls playsinline muted preload="metadata" poster="media/stage1-driving-poster.jpg" class="w-full sm:w-1/2 mx-auto rounded-lg border border-gray-800">
                 <source src="media/stage1-driving.mp4" type="video/mp4">
             </video>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Early driving test. The small hard mecanum wheels vibrate a lot, which later mattered for SLAM and depth stability.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Early driving test. The small hard mecanum wheels vibrate quite a bit, which ended up mattering for SLAM and depth.</figcaption>
         </figure>
     </article>
 

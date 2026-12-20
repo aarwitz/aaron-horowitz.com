@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aaron Horowitz</title>
-    <meta name="description" content="Aaron Horowitz builds robots and the software that runs them. Build log for a self-built mobile manipulator.">
+    <meta name="description" content="Aaron Horowitz's build log for a mobile manipulator he built himself.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -18,36 +18,17 @@
 <div class="max-w-3xl mx-auto">
     <div id="site-header"></div>
 
-    <!-- Intro -->
-    <section class="flex flex-col sm:flex-row gap-6 items-start mb-12">
-        <img src="headshot.jpg" alt="Aaron Horowitz" class="w-28 h-28 rounded-full object-cover flex-shrink-0">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">I build robots and the software that runs them.</h1>
-            <p class="text-gray-300">
-                Four years at Cognex shipping machine-vision software to factory floors: robot cells, deep-learning detection, and embedded C++ firmware.
-                Now I'm building a mobile manipulator from scratch and logging the progress here.
-            </p>
-            <p class="mt-3 text-sm">
-                <a href="AaronHorowitzResume.pdf" class="text-blue-400 hover:underline">Resume</a>
-                <span class="text-gray-600 mx-2">·</span>
-                <a href="https://github.com/aarwitz" class="text-blue-400 hover:underline" target="_blank" rel="noopener">GitHub</a>
-                <span class="text-gray-600 mx-2">·</span>
-                <a href="mailto:aaronhwitz@gmail.com" class="text-blue-400 hover:underline">aaronhwitz@gmail.com</a>
-            </p>
-        </div>
-    </section>
-
     <!-- Robot log: newest first. Add a new <a class="card"> block at the TOP for each update (see log/_template.html). -->
     <section id="log" class="mb-14">
         <h2 class="eyebrow mb-3">Robot log</h2>
-        <p class="text-gray-300 mb-5">One robot, three approaches. First a classical stack (detection, grasp poses, SLAM, navigation and a state machine) that worked in my apartment but wouldn't generalize. Then a vision-language-action policy fine-tuned on my own demos. Now an AI agent that runs the robot through tools I built. Newest first.</p>
+        <p class="text-gray-300 mb-5">Everything here is the same robot. I started with a classical stack (detection, grasp poses, SLAM, navigation and a state machine), which worked in my apartment but didn't generalize. Then I fine-tuned a vision-language-action model on my own demos. Now an AI agent runs the robot through tools I built. Newest first.</p>
         <div class="space-y-4">
             <a href="log/2026-12-wrist-camera-fault.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <img src="log/media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box on a cracked resistor" class="w-full sm:w-44 h-32 object-cover object-[20%_45%] rounded-md flex-shrink-0">
                 <div>
                     <p class="text-sm text-gray-500">Debugging · December 2026</p>
                     <h3 class="text-lg font-semibold text-white">The wrist camera that went quiet</h3>
-                    <p class="text-gray-400 text-[15px]">No errors anywhere, just zero frames. Logs, then the OS, then a multimeter: one sensor rail at 0.8 V instead of 1.6 V, from a cracked feedback resistor.</p>
+                    <p class="text-gray-400 text-[15px]">No errors anywhere, just zero frames. I went from the logs to the OS to a multimeter and found one sensor rail at 0.8 V instead of 1.6 V because of a cracked resistor.</p>
                 </div>
             </a>
             <a href="log/2026-12-sockbot-agent.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
@@ -55,7 +36,7 @@
                 <div>
                     <p class="text-sm text-gray-500">Stage 3 · December 2026</p>
                     <h3 class="text-lg font-semibold text-white">Sockbot: an AI agent that runs my robot through tools</h3>
-                    <p class="text-gray-400 text-[15px]">Claude picks things up off my floor by calling tools that report what they measured, and nothing is allowed to claim a pickup worked. First autonomous sock-to-basket run: 3 min 37 s, about $1.57.</p>
+                    <p class="text-gray-400 text-[15px]">Claude picks things up off my floor using tools I wrote. The tools only report what they measured, and the agent has to decide for itself whether a pickup worked. The first autonomous sock-to-basket run took 3 min 37 s and cost about $1.57.</p>
                 </div>
             </a>
             <a href="log/2026-07-pi0-sock-pick.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
@@ -63,7 +44,7 @@
                 <div>
                     <p class="text-sm text-gray-500">Stage 2 · July–August 2026</p>
                     <h3 class="text-lg font-semibold text-white">Fine-tuning π0 to pick up a sock</h3>
-                    <p class="text-gray-400 text-[15px]">LoRA fine-tune of Physical Intelligence's π0 on 50 teleoperated demos, running closed-loop on my own robot. A recorded grasp-and-lift, and the data-curation mistake that kept it from recovering after a miss.</p>
+                    <p class="text-gray-400 text-[15px]">LoRA fine-tune of Physical Intelligence's π0 on 50 teleoperated demos, running closed-loop on my robot. I got a recorded grasp and lift, and learned not to filter the failures out of my training data.</p>
                 </div>
             </a>
             <a href="log/2025-09-classical-stack.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
@@ -71,7 +52,7 @@
                 <div>
                     <p class="text-sm text-gray-500">Stage 1 · September 2025 – July 2026</p>
                     <h3 class="text-lg font-semibold text-white">A classical robot stack on a Jetson</h3>
-                    <p class="text-gray-400 text-[15px]">Fine-tuned YOLOv8 on TensorRT, GG-CNN grasp poses, Isaac ROS visual SLAM, nvblox and Nav2, tied together by a state machine. It worked in my apartment, and taught me why that isn't enough.</p>
+                    <p class="text-gray-400 text-[15px]">Fine-tuned YOLOv8 on TensorRT, GG-CNN grasp poses, Isaac ROS visual SLAM, nvblox and Nav2, all run by a state machine. It worked in my apartment but didn't generalize.</p>
                 </div>
             </a>
         </div>
