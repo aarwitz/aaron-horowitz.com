@@ -7,11 +7,15 @@
   font-size: 1.25rem;
   font-weight: 700;
 }
-.demo-description, #demo-status, #demo-loading, .demo-filter-body p, #demo-access p {
+.demo-description, #demo-status, .demo-fallback p, .demo-filter-body p, #demo-access p {
   color: #aebdce;
   font-size: .82rem;
 }
 .demo-description { margin: .35rem 0 1rem; }
+.demo-workspace[hidden] { display: none; }
+.demo-fallback img { width: min(100%, 365px); height: auto; border-radius: .5rem; }
+.demo-fallback p { margin-top: .45rem; }
+.demo-fallback a { color: #a5d6ff; text-decoration: underline; }
 
 .demo-primary, .demo-secondary, .demo-prompts button {
   display: inline-flex;

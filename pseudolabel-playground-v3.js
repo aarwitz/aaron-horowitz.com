@@ -12,7 +12,8 @@ const frame = document.querySelector("#demo-image-frame");
 const overlay = document.querySelector("#demo-overlay");
 const context = overlay.getContext("2d");
 const status = document.querySelector("#demo-status");
-const loading = document.querySelector("#demo-loading");
+const fallback = document.querySelector("#demo-fallback");
+const fallbackStatus = document.querySelector("#demo-fallback-status");
 const confidence = document.querySelector("#demo-confidence");
 const minArea = document.querySelector("#demo-min-area");
 const maxArea = document.querySelector("#demo-max-area");
@@ -54,10 +55,11 @@ function matchesFilters(detection) {
   return cx >= x && cx <= x + w && cy >= y && cy <= y + h;
 }
 
-function drawDetection(detection, visible) {
+function drawDetection(detection, visible, index) {
   if (visible && showMasks.checked) {
-    context.fillStyle = "rgba(37, 211, 176, .40)";
-    context.strokeStyle = "#5eead4";
+    const alternate = activePrompt === "package" && index % 2 === 1;
+    context.fillStyle = alternate ? "rgba(167, 139, 250, .36)" : "rgba(37, 211, 176, .40)";
+    context.strokeStyle = alternate ? "#c4b5fd" : "#5eead4";
     context.lineWidth = 2;
     for (const mask of detection.masks) {
       trace(mask);
@@ -100,8 +102,10 @@ function render() {
   const rejected = detections.filter(detection => !visible.includes(detection));
 
   context.clearRect(0, 0, overlay.width, overlay.height);
-  rejected.forEach(detection => drawDetection(detection, false));
-  visible.forEach(detection => drawDetection(detection, true));
+  rejected.forEach(detection => drawDetection(detection, false, 0));
+  detections.forEach((detection, index) => {
+    if (visible.includes(detection)) drawDetection(detection, true, index);
+  });
   drawRegion();
 
   const values = [confidence.value, areaPercent(minArea), areaPercent(maxArea)];
@@ -138,12 +142,27 @@ function updateResult(prompt) {
   resetFilters();
 }
 
-function selectSample() {
-  sample = examples[samples.selectedIndex];
+async function selectSample() {
+  const nextSample = examples[samples.selectedIndex];
+  const nextPhoto = new Image();
+  nextPhoto.src = `pseudolabel-demo/${nextSample.id}.webp`;
+  let timeout;
+  try {
+    await Promise.race([
+      nextPhoto.decode(),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("Image timed out")), 8000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (nextSample.id !== samples.value) return;
+  sample = nextSample;
   photo.alt = sample.label + " on a conveyor";
   photo.width = overlay.width = sample.width;
   photo.height = overlay.height = sample.height;
-  photo.src = `pseudolabel-demo/${sample.id}.webp`;
+  photo.src = nextPhoto.src;
   setDrawing(false);
   updateResult(activePrompt);
 }
@@ -185,7 +204,7 @@ overlay.addEventListener("keydown", (event) => {
     return;
   }
   const movement = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  if (!Object.hasOwn(movement, event.key)) return;
+  if (!Object.prototype.hasOwnProperty.call(movement, event.key)) return;
   event.preventDefault();
   const [dx, dy] = movement[event.key];
   const [x, y, w, h] = region || [sample.width / 4, sample.height / 4, sample.width / 2, sample.height / 2];
@@ -197,9 +216,7 @@ overlay.addEventListener("keydown", (event) => {
 });
 
 async function loadExamples() {
-  const response = await fetch("pseudolabel-demo/examples.json");
-  if (!response.ok) throw new Error("Examples could not be loaded");
-  examples = await response.json();
+  examples = JSON.parse(document.querySelector("#demo-data").textContent);
   const promptOptions = Object.keys(examples[0].results);
   activePrompt = promptOptions[0];
 
@@ -212,16 +229,17 @@ async function loadExamples() {
     prompts.append(button);
   }
 
-  selectSample();
+  await selectSample();
   preview.hidden = false;
-  loading.hidden = true;
+  fallback.hidden = true;
+  controls.hidden = false;
   controls.disabled = false;
 }
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const prompt = promptInput.value.trim().toLowerCase().replace(/\s+/g, " ");
-  if (Object.hasOwn(sample.results, prompt)) updateResult(prompt);
+  if (Object.prototype.hasOwnProperty.call(sample.results, prompt)) updateResult(prompt);
   else access.showModal();
 });
 
@@ -244,7 +262,17 @@ document.querySelector("#demo-reset").addEventListener("click", () => {
   setDrawing(false);
   resetFilters();
 });
-samples.addEventListener("change", selectSample);
+samples.addEventListener("change", async () => {
+  const requested = samples.value;
+  status.textContent = "Opening the selected example…";
+  try {
+    await selectSample();
+  } catch {
+    if (samples.value !== requested) return;
+    samples.value = sample.id;
+    status.textContent = "That image couldn’t load. The previous example is still available.";
+  }
+});
 roiButton.addEventListener("click", () => {
   const enabled = roiButton.getAttribute("aria-pressed") !== "true";
   setDrawing(enabled);
@@ -264,5 +292,5 @@ maxArea.addEventListener("input", () => {
 });
 
 loadExamples().catch(() => {
-  loading.textContent = "The examples couldn’t load. Refresh to try again, or see the recorded demo below.";
+  fallbackStatus.firstChild.textContent = "The interactive controls couldn’t load. ";
 });
