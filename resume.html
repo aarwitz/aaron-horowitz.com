@@ -3,87 +3,117 @@
 <head>
 <meta charset="utf-8">
 <title>Aaron Horowitz — Resume</title>
-<!-- Source of AaronHorowitzResume.pdf. Edit here, then run scripts/build-resume.sh. -->
+<!-- Source of AaronHorowitzResume.pdf. Edit here, then run scripts/build-resume.sh -->
 <style>
-  @page { size: Letter; margin: 0.45in 0.5in; }
+  @page { size: Letter; margin: 0.5in 0.55in; }
   * { box-sizing: border-box; }
   html { background: #888; }
   body {
-    margin: 0 auto; background: #fff; color: #000;
-    font: 11pt/1.16 "Liberation Serif", "Times New Roman", Times, serif;
-    width: 8.5in; padding: 0.45in 0.5in;
+    margin: 0 auto; background: #fff; color: #111;
+    font: 9.35pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    width: 8.5in; padding: 0.5in 0.55in;
   }
   @media print { html { background: none; } body { width: auto; padding: 0; } }
-  a { color: #1155cc; }
-  header { text-align: center; margin-bottom: 8pt; }
-  h1 { font-size: 19pt; font-weight: bold; margin: 0 0 2pt; }
-  header p { margin: 0; }
-  header .clearance { text-decoration: underline; }
+  a { color: inherit; text-decoration: none; }
+  a.u { text-decoration: underline; text-decoration-color: #aaa; text-underline-offset: 1.5px; }
+  .muted { color: #555; }
+
+  header { border-bottom: 1px solid #111; padding-bottom: 9pt; margin-bottom: 12pt; }
+  h1 { font-size: 23pt; font-weight: 300; letter-spacing: -0.2pt; margin: 0 0 3pt; }
+  .tagline { font-size: 11.5pt; font-weight: 300; color: #333; margin: 0 0 5pt; }
+  header p.contact { margin: 0; font-size: 9pt; color: #555; line-height: 1.45; }
+  header b { color: #222; font-weight: 600; }
+
   h2 {
-    font-variant: small-caps; font-size: 14pt; font-weight: bold;
-    border-bottom: 1px solid #000; margin: 8pt 0 6pt; padding-bottom: 0;
+    font-size: 8.6pt; font-weight: 700; letter-spacing: 2.2pt; text-transform: uppercase;
+    border-bottom: 1px solid #bbb; padding-bottom: 3pt; margin: 12pt 0 6pt;
   }
-  .entry { margin-bottom: 7pt; }
-  /* Title on the left, dates pinned right: the tab-stop layout of the original. */
-  .row { display: flex; justify-content: space-between; gap: 12pt; }
-  .row .when { white-space: nowrap; }
-  ul { margin: 1pt 0 0; padding-left: 20pt; list-style: none; }
-  li { margin: 0 0 2pt; position: relative; }
-  li::before { content: "•"; position: absolute; left: -13pt; }
-  .edu .row { margin-bottom: 6pt; }
+  p { margin: 0; }
+
+  table.skills { border-collapse: collapse; }
+  table.skills td { padding: 0.6pt 0; vertical-align: top; }
+  table.skills td:first-child { font-weight: 700; width: 1.17in; }
+
+  .role { margin-top: 6pt; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .row .org { font-size: 10.6pt; font-weight: 700; }
+  .row .title { font-size: 10.6pt; font-weight: 300; color: #333; }
+  .row .when { font-size: 8.8pt; color: #555; white-space: nowrap; }
+  .sub { font-size: 8.8pt; color: #666; margin-top: 0.5pt; }
+
+  ul { margin: 2pt 0 0; padding-left: 15pt; list-style: none; }
+  li { position: relative; margin: 0 0 2.6pt; }
+  li::before { content: ""; position: absolute; left: -10pt; top: 0.55em; width: 3.2pt; height: 3.2pt; background: #111; }
+  li b { font-weight: 700; }
+
+  .edu .row { font-size: 9.6pt; margin-bottom: 1pt; }
+  .edu .row b { font-weight: 700; }
 </style>
 </head>
 <body>
 <header>
   <h1>Aaron Horowitz</h1>
-  <p>Boston, MA | aaronhwitz@gmail.com | 561.542.5350 | <a href="https://aarwitz.github.io/">aarwitz.github.io</a></p>
+  <p class="tagline">Software Engineer — Factory Software, Machine Vision, Robotics, AI Agents</p>
+  <p class="contact"><b>Ready to relocate to Fort Worth, TX</b> · Boston, MA · U.S. citizen (ITAR eligible)<br>
+  <a href="mailto:aaronhwitz@gmail.com">aaronhwitz@gmail.com</a> · 561 542 5350 · <a href="https://aaron-horowitz.com/">aaron-horowitz.com</a> · <a href="https://github.com/aarwitz">github.com/aarwitz</a></p>
 </header>
+
+<h2>Summary</h2>
+<p>Software engineer for the factory floor. Four years at Cognex on the machine vision systems that run production lines: firmware, operator tools, robot bin picking, and tracing live failures from the screen down to the wiring. Also co-founded a software company and built the system that controls what its people and AI agents work on, checks the result and releases it. Master's in mechanical engineering, business degree, and a home robot run by an AI agent.</p>
+
+<h2>Skills</h2>
+<table class="skills">
+  <tr><td>Languages</td><td>C++, Python, C#, TypeScript / JavaScript, Swift, Rust, Bash, MATLAB, Kotlin, SQL</td></tr>
+  <tr><td>Machines</td><td>Industrial robot APIs, camera triggering, encoders, I2C / UART / serial, STM32, motor control, oscilloscope</td></tr>
+  <tr><td>Vision and AI</td><td>AI agents, MCP, PyTorch, YOLOv8, TensorRT, Grounding DINO, SAM, 3D pose estimation, fine-tuning</td></tr>
+  <tr><td>Web and data</td><td>Next.js, React, Node.js, PostgreSQL, SQLite, Firebase, Stripe, Cloudflare Workers, Railway</td></tr>
+  <tr><td>Systems</td><td>ROS 2, Docker, GDB, CMake, GitHub Actions, release automation</td></tr>
+</table>
 
 <h2>Experience</h2>
 
-<div class="entry">
-  <div class="row"><span><b>Co-Founder &amp; Software Engineer</b> - <a href="https://lidisolutions.ai/"><i>LIDI Solutions</i></a> | Boston, MA</span><span class="when">Jan. 2025 - Present</span></div>
+<div class="role">
+  <div class="row"><span><span class="org">Cognex</span> <span class="title">— Software Engineer</span></span><span class="when">Dec 2023 – May 2026</span></div>
+  <div class="sub">In-Sight, Cognex's factory vision system · C++17, C# / WPF</div>
   <ul>
-    <li>Built <a href="https://aaron-horowitz.com/log/2026-12-maggie-agent.html">Maggie</a>, a consumer home-cleaning robot: mobile manipulator, iOS app, and an agent harness that carries out tasks given in plain language.</li>
-    <li>Created <a href="https://runtapp.com/">tapp</a>, an agent harness and CI/CD platform for driving and verifying real iOS, Android, web, and desktop apps.</li>
-    <li>Built MONTRA and ResiLife from scratch for Elite In-Home Fitness, one of Massachusetts’ largest in-home fitness companies, moving its business onto digital platforms.</li>
-    <li>Automated Elite’s operations with tapp. MONTRA runs with zero employees, and the owner directs new features from his phone.</li>
+    <li>Turned vision algorithms into tools that factory operators run themselves, such as <a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/VisionTools/use-trainbead-tool.htm">TrainBead / InspectBead</a>, from the firmware up to the C# desktop app, and owned them through deployment, testing and maintenance.</li>
+    <li>Wrote the C++ that talks to the machine: image acquisition and triggering, device I/O, communication protocols (<a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/Help_ISVS/Content/Topics/utilities/enterprise-connectivity.htm">Enterprise Connectivity</a>) and the on-device runtime that executes vision jobs, on products including the <a class="u" href="https://docs.cognex.com/isvs_2520/web/EN/L38/Content/Topics/introduction/about.htm">In-Sight L38</a> and <a class="u" href="https://www.cognex.com/en/products/logistics-solutions/slx-3816">SLX-3816</a>.</li>
+    <li>Owned difficult customer escalations end to end, finding root causes across GUI, firmware, inference and hardware. Ran demos in live production conditions.</li>
+    <li>Made the system debuggable in the field with <a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/syshealth.htm">In-Sight System Health</a>, on-device diagnostics for buffer use, memory and inference latency. For timing faults, built a hardware-in-the-loop bench that lines up oscilloscope captures of encoder pulses and camera triggers with GDB and kernel traces.</li>
   </ul>
 </div>
 
-<div class="entry">
-  <div class="row"><span><b>Software Engineer</b> - <i>Cognex Corporation</i> | Boston, MA</span><span class="when">Dec. 2023 - May 2026</span></div>
+<div class="role">
+  <div class="row"><span><span class="org">Cognex</span> <span class="title">— Associate Software Engineer</span></span><span class="when">Jun 2022 – Dec 2023</span></div>
   <ul>
-    <li>Firmware engineer on the In-Sight vision system (Yocto-based embedded Linux), writing C++17 for image acquisition and triggering, device I/O and communication protocols, and the on-device vision job runtime.</li>
-    <li>Worked across the vision and UI/UX teams to turn perception tools into features operators could run on a factory floor, then owned them through deployment, testing, and maintenance.</li>
-    <li>Built the tooling that made the system debuggable in the field: a diagnostics framework capturing runtime machine signals (buffer utilization, memory, inference latency) alongside structured logs, and a hardware-in-the-loop rig pairing oscilloscope capture of encoder pulses and camera triggers with GDB and kernel traces.</li>
-    <li>Ran demos in live production conditions and owned difficult customer escalations end to end, root-causing failures spanning GUI, firmware, inference, and hardware.</li>
-    <li>Owned rollout of updates to deployed systems, curating field failure cases to drive retraining.</li>
+    <li><b>Automotive robot bin picking:</b> integrated path planning, 3D pose estimation and industrial robot APIs into one C++ system that met production targets for pick rate and placement accuracy.</li>
+    <li><b>Conveyor package detection:</b> built a closed-loop data pipeline that fine-tunes models automatically in production, cutting customer optimization from weeks to minutes.</li>
+    <li><b>Automatic labeling:</b> hand labeling packages, barcodes and shipping labels was too slow and inconsistent to hit detection targets, so built a text-prompted labeler (Grounding DINO + SAM, rotated boxes) with Blender synthetic data. Labeling became 100x faster and F1 rose from 15% to 98% on new customer test sets. <a class="u" href="https://aaron-horowitz.com/TextBasedPseudolabeling">Interactive demo</a>.</li>
   </ul>
 </div>
 
-<div class="entry">
-  <div class="row"><span><b>Associate Software Engineer</b> - <i>Cognex Corporation</i> | Boston, MA</span><span class="when">June 2022 - Dec. 2023</span></div>
+<div class="role">
+  <div class="row"><span><span class="org">LIDI Solutions</span> <span class="title">— Co-Founder &amp; Software Engineer · <a href="https://lidisolutions.ai/">lidisolutions.ai</a></span></span><span class="when">Jan 2025 – Present</span></div>
   <ul>
-    <li>Integrated a C++ robot path planning library, a 3D pose estimation pipeline, and industrial robot APIs into a bin-picking system that met production pick-rate and placement accuracy targets.</li>
-    <li>Built a closed-loop data pipeline for conveyor package detection, enabling automatic model fine-tuning in production via pseudo-labeling and reducing customer optimization cycles from weeks to minutes.</li>
-    <li>Built a pseudo-labeling and synthetic data pipeline using VLMs and Blender, accelerating labeling 100x and improving F1 score from 15% to 98% on novel customer test sets. (<a href="https://aarwitz.github.io/TextBasedPseudolabeling.html">GitHub</a>)</li>
+    <li><b><a class="u" href="https://aaron-horowitz.com/log/2026-12-maggie-agent">Maggie</a>:</b> building a consumer home robot that kneels down, picks things up and puts them away. An AI agent runs it through measured tools behind a safety layer, takes missions by voice, and works from a 3D map of the home scanned with our iOS app.</li>
+    <li><b><a class="u" href="https://runtapp.com/">tapp</a>:</b> created an agent harness that lets AI agents operate and verify real iOS, Android, web and desktop apps. Developed it against thousands of apps where one agent planted bugs and a second, blind to them, had to find them. Its revenue funds Maggie.</li>
+    <li><b>Work dispatch and release system:</b> built the system the company runs on. People, machines and AI agents claim jobs from one prioritized queue; each job passes automated checks and review, risky ones wait for a person, and a controlled release puts them in production. 1,100+ jobs closed since October 2026.</li>
+    <li><b>Elite In-Home Fitness:</b> built MONTRA (<a class="u" href="https://apps.apple.com/us/app/montrafit/id6776424748">iOS</a>, <a class="u" href="https://montrafit.com/">web</a>) and ResiLife (<a class="u" href="https://apps.apple.com/us/app/resilife/id6761442654">App Store</a>) from scratch for one of Massachusetts' largest in-home fitness companies, and automated its operations with tapp. MONTRA runs with zero employees. LIDI is at $5K MRR with two engineering hires.</li>
+    <li><b><a class="u" href="https://github.com/aarwitz/Fiducia">Fiducia</a>:</b> document-to-ledger pipeline, being built with an accounting firm. Turns trust and brokerage records into a balanced ledger where each entry traces back to its source record and cash must reconcile exactly.</li>
   </ul>
 </div>
 
-
-<div class="entry">
-  <div class="row"><span><b>Graduate Research Assistant</b> - <i>Boston University Robotics Laboratory</i> | Boston, MA</span><span class="when">June 2021 - June 2022</span></div>
+<div class="role">
+  <div class="row"><span><span class="org">Boston University Robotics Laboratory</span> <span class="title">— Graduate Research Assistant</span></span><span class="when">Jun 2021 – Jun 2022</span></div>
   <ul>
-    <li>Built and operated a distributed multi-sensor (IMU + camera) data collection system for humanoid locomotion research, producing a labeled dataset of roughly 1M frames of gait data. (<a href="https://sites.bu.edu/nrl/files/2023/02/Koopman_pose_predictions_for_temporally_consistent_human_walking_estimations.pdf">IEEE Conference Paper</a>)</li>
+    <li>Built and ran a distributed motion-sensor and camera system for human walking research, producing a labeled dataset of about 1 million frames. Credited in the lab's <a class="u" href="https://sites.bu.edu/nrl/files/2023/02/Koopman_pose_predictions_for_temporally_consistent_human_walking_estimations.pdf">IROS 2022 paper</a>.</li>
   </ul>
 </div>
 
 <h2>Education</h2>
-
 <div class="edu">
-  <div class="row"><span><b>Boston University, College of Engineering</b> | M.S. Mechanical Engineering, GPA: 3.68</span><span class="when">Jan. 2020 - May 2022</span></div>
-  <div class="row"><span><b>Boston University, Questrom School of Business</b> | B.S. Business Administration, GPA: 3.55</span><span class="when">Sept. 2015 - Dec. 2019</span></div>
+  <div class="row"><span><b>Boston University, College of Engineering</b> — M.S. Mechanical Engineering, GPA 3.68</span><span class="when">2020 – 2022</span></div>
+  <div class="row"><span><b>Boston University, Questrom School of Business</b> — B.S. Business Administration, GPA 3.55</span><span class="when">2015 – 2019</span></div>
 </div>
 </body>
 </html>
