@@ -35,7 +35,7 @@
                 <video controls playsinline muted preload="metadata" poster="media/stage1-picking-bloopers-poster.jpg" class="w-full rounded-lg border border-gray-800 aspect-[9/16] object-cover">
                     <source src="media/stage1-picking-bloopers.mp4" type="video/mp4">
                 </video>
-                <figcaption class="mt-2 text-center text-sm text-gray-500">Picking demo (bloopers for now). The viewer shows the YOLO detections live while the robot works.</figcaption>
+                <figcaption class="mt-2 text-center text-sm text-gray-500">Evaluating pick success rate using 2D segmentation and point cloud segmentation.</figcaption>
             </figure>
             <figure>
                 <video controls playsinline muted preload="metadata" poster="media/stage1-grasp-pose-pointcloud-poster.jpg" class="w-full rounded-lg border border-gray-800 aspect-[9/16] object-cover">
@@ -48,11 +48,31 @@
         <h2>What I built</h2>
         <ol class="list-decimal pl-6 space-y-2 text-gray-300">
             <li><strong>Arm and grasping.</strong> Got the arm working over serial and did some scripted pick-and-place, then added GG-CNN to predict grasp poses from the depth image.</li>
-            <li><strong>Detection and 3D.</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash on images I collected and labeled myself. I converted them to ONNX and then TensorRT, which made them about 10x faster on the Jetson, and got around 15 FPS in Isaac ROS. For each detection I crop the aligned depth to get a point cloud of just the object and a 3D pick point, in under 100 ms. I also wrote a Three.js viewer so I could watch it all live.</li>
+            <li><strong>Detection and 3D.</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash on images I collected and labeled myself. I converted them to ONNX and then TensorRT, which made them about 10x faster on the Jetson, and got around 15 FPS in Isaac ROS. For each detection I cut the object out of the depth image and get a 3D pick point in under 100 ms (how that works is below). I also wrote a Three.js viewer so I could watch it all live.</li>
             <li><strong>The base.</strong> Motor control for the four mecanum wheels over I²C.</li>
             <li><strong>Visual SLAM.</strong> Isaac ROS visual SLAM (cuVSLAM) running next to detection. Fitting both on an 8 GB Jetson meant a lot of fighting over the GPU.</li>
             <li><strong>Mapping, navigation and behavior.</strong> nvblox for the 3D map and the Nav2 costmap, Nav2 driving the base, and the state machine (wander → approach → pick → basket) on top.</li>
         </ol>
+
+        <h2>Getting from a 2D box to 3D</h2>
+        <p class="text-gray-300">
+            YOLO only gives you a box in the image. To pick something up I needed to know where it is in 3D, so I used the RealSense depth image aligned to the color image, which means every color pixel has a depth.
+        </p>
+        <ol class="list-decimal pl-6 space-y-2 text-gray-300 mt-3">
+            <li><strong>Match up the frames.</strong> Detections, depth, color and the camera info all come in on separate topics, so I sync them by timestamp (within 200 ms) and only keep the newest set. The 3D step runs on its own 15 Hz timer so it never backs up the ROS callbacks.</li>
+            <li><strong>Undo the letterboxing.</strong> YOLO runs on a 640×640 image, so the 1280×720 camera frame gets scaled by half and padded with 140 px bars on the top and bottom. I map the box back into camera pixels before touching the depth.</li>
+            <li><strong>Find the object's depth.</strong> I crop the depth image to the box and throw out anything under 10 cm or over 5 m. The edges of a box are usually floor or background, so I take the median depth of just the middle 40% of the box as the object's distance.</li>
+            <li><strong>Cut the object out.</strong> I keep only the pixels within 5 cm of that median depth. That's the whole segmentation step. Things in the box at a different distance, like the floor further back or the wall, drop out. It's crude, since anything at the same distance as the object stays in, but for a sock on the floor it was enough.</li>
+            <li><strong>Project to 3D.</strong> Each pixel that's left becomes a 3D point with the pinhole model, X = (u − cx)·Z / fx and Y = (v − cy)·Z / fy, using the camera intrinsics. I color each point from the RGB image and publish the result as a PointCloud2. That's the striped sock in the video above.</li>
+            <li><strong>Pick point.</strong> The pick point is the median of that cloud along each axis. That was much more stable than what I did first, which was reading the depth from a 5×5 patch at the center of the box.</li>
+        </ol>
+
+        <h2>Depth problems I hit later</h2>
+        <ul class="list-disc pl-6 space-y-2 text-gray-300">
+            <li><strong>Holes near the floor.</strong> The D455 loses a lot of depth on the floor right in front of the robot because it's looking at it at such a low angle. For the lookup right before a pick, I start with a small window at the center of the box and grow it, never past the box itself, until I have at least 8 valid pixels. Then I take the 30th percentile instead of the median, so it leans toward the closer surface (the object) over floor or background that got into the window.</li>
+            <li><strong>Size check.</strong> The detectors would fire on laundry bins, bags and sofa fabric. Once I have depth, the width of the box in meters is just its width in pixels × depth / fx, so anything wider than 55 cm gets thrown out.</li>
+            <li><strong>The IR dots and SLAM.</strong> The D455 projects IR dots to get depth on plain surfaces, but the dots move with the robot, so visual SLAM tracked them and thought the robot wasn't moving. I set the projector to switch on and off every other frame and split the stream: frames without dots go to SLAM as stereo pairs, and frames with dots go to depth for nvblox and perception.</li>
+        </ul>
 
         <figure class="my-6">
             <img src="media/stage1-wiring.png" alt="Wiring diagram: LiPo battery, power distribution board, buck converter, level converter, HiWonder motor driver, RoArm-M2-S, RealSense D455 and Jetson Orin Nano GPIO header" class="w-full rounded-lg border border-gray-800 bg-white">
