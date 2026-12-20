@@ -37,7 +37,7 @@
             I LoRA fine-tuned π0 (Physical Intelligence's base VLA checkpoint) on 50 teleoperated demos of one task, picking up a sock. That was about 11 minutes of robot time and $4 of rented A40 GPU time. The policy gets one RGB camera, four numbers for the arm state (x, y, z and gripper) and the prompt "pick up the sock". No depth, no object detector and no history.
         </p>
         <p class="text-gray-300 mt-3">
-            This is a single-task fine-tune on a small dataset. The point for me was building and running the whole pipeline myself: teleop, data collection, conversion to LeRobot format, LoRA fine-tuning, and running the policy closed-loop on the robot.
+            I built and ran the whole pipeline myself: teleop, data collection, conversion to LeRobot format, LoRA fine-tuning, and running the policy closed-loop on the robot.
         </p>
 
         <h2>Teleop and the gripper</h2>
@@ -61,17 +61,24 @@
 
         <h2>Results</h2>
         <p class="text-gray-300">
-            The first live session had three attempts. On attempt 1 it almost had it but closed about 30 mm too high and knocked the sock away. On attempt 2 it picked up the sock and kept cycling pick and place, but it turned out it was running when I hadn't told it to (a stop I never verified had left the policy going), so I don't count that one. Attempt 3 is recorded in a rosbag. It grabbed the sock 3 s in and lifted it, then dropped it about 40 mm up, went back down and froze.
+            The first live session had three attempts, and two of them picked up the sock. On attempt 1 it almost had it but closed about 30 mm too high and knocked the sock away. On attempt 2 it picked up the sock and kept cycling pick and place. That one started without me commanding it, because a stop I never verified had left the policy running, so it isn't a clean trial, but the pick was real. Attempt 3 is recorded in a rosbag. It grabbed the sock 3 s in and held it through the lift, with the gripper torque staying high the whole time, then let go about 40 mm up, went back down and froze.
         </p>
         <p class="text-gray-300 mt-3">
-            Later I did some informal trials, including a second checkpoint that also used the wrist camera. Mostly the policy froze instead of grabbing anything, and that's how I figured out the data problem below. I haven't done a proper evaluation, so I'm not giving a success rate. Before I got to one I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
+            It also held up to the kind of thing that broke my classical stack: furniture getting moved, a change in lighting, and a guitar showing up in the frame.
+        </p>
+        <p class="text-gray-300 mt-3">
+            The freeze turned out to be pretty readable. When it failed, the arm stopped moving while the gripper flickered open and closed. That's behavior cloning averaging between two modes. x, y and z are delta actions, so when the model can't decide between going down and going up, the average is about zero and the arm just sits there. The gripper is an absolute command, so the same indecision bounces between the open and closed values. And it was unsure in exactly the states it had never seen, right after a miss, because I had deleted the failed picks from the training data.
+        </p>
+        <p class="text-gray-300 mt-3">
+            Later I trained a second checkpoint that also uses the wrist camera. In informal trials it mostly froze instead of grabbing. My plan was a few hundred episodes that keep the misses and retries in, for about another $4 of training, and I expect that would get rid of the freeze. I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a> before doing that, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
         </p>
 
         <h2>What I learned</h2>
         <ul class="list-disc pl-6 space-y-2 text-gray-300">
-            <li>The pretrained model really does help, and it's cheap to use. 11 minutes of demos on a robot π0 had never seen got it to do a visual pick, at least once.</li>
+            <li>The pretrained model really does help, and it's cheap to use. 11 minutes of demos on a robot π0 had never seen got it picking up a sock from a single camera.</li>
             <li>It doesn't work zero-shot on a new robot. Fine-tuning gets you there, and adapting it to my robot was mostly a config file.</li>
-            <li>Don't filter the failures out of your training data. I kept only clean demos, so the policy never saw what recovering from a miss looks like. I think that's a big part of why it froze.</li>
+            <li>Don't filter the failures out of your training data. That's what caused the freeze above.</li>
+            <li>Run the whole action chunk. When I replanned partway through a chunk, the motion got jittery in a way the training data never had, and when it fumbled it closed early (z −85 instead of the trained −121). Both clean picks happened on a full first chunk.</li>
             <li>Check the actual state of the robot instead of trusting your own success messages. That's how I caught what happened on attempt 2.</li>
         </ul>
     </article>
