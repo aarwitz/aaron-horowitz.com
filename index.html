@@ -23,26 +23,26 @@
         <h2 class="eyebrow mb-3">Robot log</h2>
         <p class="text-gray-300 mb-5">Everything here is the same robot. I started with a classical stack (detection, grasp poses, SLAM, navigation and a state machine), which worked in my apartment but didn't generalize. Then I fine-tuned a vision-language-action model on my own demos. Now an AI agent runs the robot through tools I built. Newest first.</p>
         <div class="space-y-4">
-            <a href="log/2026-12-wrist-camera-fault.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
-                <img src="log/media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box on a cracked resistor" class="w-full sm:w-44 h-32 object-cover object-[20%_45%] rounded-md flex-shrink-0">
-                <div>
-                    <p class="text-sm text-gray-500">Debugging · December 2026</p>
-                    <h3 class="text-lg font-semibold text-white">The wrist camera that went quiet</h3>
-                    <p class="text-gray-400 text-[15px]">No errors anywhere, just zero frames. I went from the logs to the OS to a multimeter and found one sensor rail at 0.8 V instead of 1.6 V because of a cracked resistor.</p>
-                </div>
-            </a>
             <a href="log/2026-12-sockbot-agent.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <img src="log/media/sockbot-first-run-sock-held.jpg" alt="The robot's claw holding a white sock in front of a wicker basket" class="w-full sm:w-44 h-32 object-cover object-[50%_35%] rounded-md flex-shrink-0">
                 <div>
-                    <p class="text-sm text-gray-500">Stage 3 · December 2026</p>
+                    <p class="text-sm text-gray-500">Stage 3</p>
                     <h3 class="text-lg font-semibold text-white">Sockbot: an AI agent that runs my robot through tools</h3>
                     <p class="text-gray-400 text-[15px]">Claude picks things up off my floor using tools I wrote. The tools only report what they measured, and the agent has to decide for itself whether a pickup worked. The first autonomous sock-to-basket run took 3 min 37 s and cost about $1.57.</p>
+                </div>
+            </a>
+            <a href="log/2026-12-wrist-camera-fault.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
+                <img src="log/media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box on a cracked resistor" class="w-full sm:w-44 h-32 object-cover object-[20%_45%] rounded-md flex-shrink-0">
+                <div>
+                    <p class="text-sm text-gray-500">Debugging</p>
+                    <h3 class="text-lg font-semibold text-white">The wrist camera that went quiet</h3>
+                    <p class="text-gray-400 text-[15px]">No errors anywhere, just zero frames. I went from the logs to the OS to a multimeter and found one sensor rail at 0.8 V instead of 1.6 V because of a cracked resistor.</p>
                 </div>
             </a>
             <a href="log/2026-07-pi0-sock-pick.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <img src="RobotTrain_PI_Attempt1.jpg" alt="Robot arm during an early π0 sock-picking attempt" class="w-full sm:w-44 h-32 object-cover rounded-md flex-shrink-0">
                 <div>
-                    <p class="text-sm text-gray-500">Stage 2 · July–August 2026</p>
+                    <p class="text-sm text-gray-500">Stage 2</p>
                     <h3 class="text-lg font-semibold text-white">Fine-tuning π0 to pick up a sock</h3>
                     <p class="text-gray-400 text-[15px]">LoRA fine-tune of Physical Intelligence's π0 on 50 teleoperated demos, running closed-loop on my robot. I got a recorded grasp and lift, and learned not to filter the failures out of my training data.</p>
                 </div>
@@ -50,7 +50,7 @@
             <a href="log/2025-09-classical-stack.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <img src="log/media/stage1-grasp-pose-pointcloud-poster.jpg" alt="A sock's point cloud with a predicted grasp pose" class="w-full sm:w-44 h-32 object-cover rounded-md flex-shrink-0">
                 <div>
-                    <p class="text-sm text-gray-500">Stage 1 · September 2025 – July 2026</p>
+                    <p class="text-sm text-gray-500">Stage 1</p>
                     <h3 class="text-lg font-semibold text-white">A classical robot stack on a Jetson</h3>
                     <p class="text-gray-400 text-[15px]">Fine-tuned YOLOv8 on TensorRT, GG-CNN grasp poses, Isaac ROS visual SLAM, nvblox and Nav2, all run by a state machine. It worked in my apartment but didn't generalize.</p>
                 </div>

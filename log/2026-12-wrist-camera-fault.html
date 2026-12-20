@@ -19,7 +19,7 @@ pre { background: #161b22; border: 1px solid #21262d; border-radius: .5rem; padd
 <div id="site-header"></div>
 
 <article>
-<p class="text-sm text-gray-500">Robot log · Debugging · December 2026</p>
+<p class="text-sm text-gray-500">Robot log · Debugging</p>
 <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">The wrist camera that went quiet</h1>
 <p class="text-sm text-gray-400 mb-6">Sockbot's global-shutter USB wrist camera: present on the bus, no errors, zero frames</p>
 
@@ -33,14 +33,14 @@ The wrist camera stopped giving me pictures. Nothing crashed and nothing logged 
 </p>
 
 <h2>1. When did it break?</h2>
-<pre>grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": true'  | tail -1   # 14 Dec 17:22
-grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": false' | head -1   # 16 Dec 23:17</pre>
+<pre>grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": true'  | tail -1   # last good frame
+grep '"camera": "wrist"' data/runs.jsonl | grep '"ok": false' | head -1   # first failure, two days later</pre>
 <p class="text-gray-300 mt-3">
-It worked on the 14th and was failing from the 16th, and nothing used the camera in between. In that window the robot got a new shell and a rear bin, and I'd added an arm move that swings behind the robot. So I already suspected something physical.
+The last good frame and the first failure were two days apart, and nothing used the camera in between. In that window the robot got a new shell and a rear bin, and I'd added an arm move that swings behind the robot. So I already suspected something physical.
 </p>
 
 <h2>2. Did my code change?</h2>
-<pre>git log --format='%h %ad' -- sockbot/cameras.py   # last change 6 Dec
+<pre>git log --format='%h %ad' -- sockbot/cameras.py   # last change: over a week before it broke
 git diff --stat -- sockbot/cameras.py              # nothing uncommitted</pre>
 <p class="text-gray-300 mt-3">No, it's the same code as when it worked.</p>
 

@@ -19,7 +19,7 @@
     <div id="site-header"></div>
 
     <article>
-        <p class="text-sm text-gray-500">Robot log · Stage 1 · September 2025 – July 2026</p>
+        <p class="text-sm text-gray-500">Robot log · Stage 1</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Stage 1: a classical robot stack on a Jetson</h1>
         <p class="text-sm text-gray-400 mb-6">
             Jetson Orin Nano, Waveshare RoArm-M2-S, RealSense D455, HiWonder mecanum chassis · ROS2 Humble + Isaac ROS ·
@@ -45,13 +45,13 @@
             </figure>
         </div>
 
-        <h2>Timeline</h2>
+        <h2>What I built</h2>
         <ol class="list-decimal pl-6 space-y-2 text-gray-300">
-            <li><strong>Arm and grasping (Sept 2025).</strong> Got the arm working over serial and did some scripted pick-and-place, then added GG-CNN to predict grasp poses from the depth image.</li>
-            <li><strong>Detection and 3D (Oct 2025).</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash on images I collected and labeled myself. I converted them to ONNX and then TensorRT, which made them about 10x faster on the Jetson, and got around 15 FPS in Isaac ROS. For each detection I crop the aligned depth to get a point cloud of just the object and a 3D pick point, in under 100 ms. I also wrote a Three.js viewer so I could watch it all live.</li>
-            <li><strong>The base (Nov–Dec 2025).</strong> Motor control for the four mecanum wheels over I²C.</li>
-            <li><strong>Visual SLAM (Jan–Feb 2026).</strong> Isaac ROS visual SLAM (cuVSLAM) running next to detection. Fitting both on an 8 GB Jetson meant a lot of fighting over the GPU.</li>
-            <li><strong>Mapping, navigation and behavior (June–July 2026).</strong> nvblox for the 3D map and the Nav2 costmap, Nav2 driving the base, and the state machine (wander → approach → pick → basket) on top.</li>
+            <li><strong>Arm and grasping.</strong> Got the arm working over serial and did some scripted pick-and-place, then added GG-CNN to predict grasp poses from the depth image.</li>
+            <li><strong>Detection and 3D.</strong> Fine-tuned YOLOv8 models for clothes, dirt and trash on images I collected and labeled myself. I converted them to ONNX and then TensorRT, which made them about 10x faster on the Jetson, and got around 15 FPS in Isaac ROS. For each detection I crop the aligned depth to get a point cloud of just the object and a 3D pick point, in under 100 ms. I also wrote a Three.js viewer so I could watch it all live.</li>
+            <li><strong>The base.</strong> Motor control for the four mecanum wheels over I²C.</li>
+            <li><strong>Visual SLAM.</strong> Isaac ROS visual SLAM (cuVSLAM) running next to detection. Fitting both on an 8 GB Jetson meant a lot of fighting over the GPU.</li>
+            <li><strong>Mapping, navigation and behavior.</strong> nvblox for the 3D map and the Nav2 costmap, Nav2 driving the base, and the state machine (wander → approach → pick → basket) on top.</li>
         </ol>
 
         <figure class="my-6">

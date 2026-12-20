@@ -19,13 +19,13 @@
     <div id="site-header"></div>
 
     <article>
-        <p class="text-sm text-gray-500">Robot log · Stage 3 · December 2026</p>
+        <p class="text-sm text-gray-500">Robot log · Stage 3</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Sockbot: an AI agent that runs my robot through tools</h1>
         <p class="text-sm text-gray-400 mb-6">Jetson Orin, Waveshare RoArm-M2-S arm with a claw, mecanum base, wrist and front cameras</p>
 
         <figure class="mb-6">
             <img src="media/sockbot-first-run-sock-held.jpg" alt="Front-camera view: the robot's claw holds a white sock in front of a wicker basket" class="w-full rounded-lg border border-gray-800">
-            <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run on Dec 2. This is the front camera picture right after the pickup, which the agent used to decide it was holding the sock.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run. This is the front camera picture right after the pickup, which the agent used to decide it was holding the sock.</figcaption>
         </figure>
 
         <p class="text-gray-300">
@@ -46,7 +46,7 @@
 
         <h2>First autonomous run</h2>
         <p class="text-gray-300">
-            This was December 2. The mission was to pick up the white sock with the grey toe about 600 mm ahead, put it in the wicker basket by the sofa, and leave the fluffy white thing alone. The agent drove 200 mm, hovered, and got the sock on the first try (jaw at 3.016, claw load 168). It carried it to the basket, reached over the rim and let go. The whole run took 3 min 37 s and 36 tool calls, and cost about $1.57.
+            The mission was to pick up the white sock with the grey toe about 600 mm ahead, put it in the wicker basket by the sofa, and leave the fluffy white thing alone. The agent drove 200 mm, hovered, and got the sock on the first try (jaw at 3.016, claw load 168). It carried it to the basket, reached over the rim and let go. The whole run took 3 min 37 s and 36 tool calls, and cost about $1.57.
         </p>
         <p class="text-gray-300 mt-3">
             It logged the delivery as <em>unclear</em>, which was right. The claw read empty and the sock wasn't on the floor, but neither camera can see into that basket. I checked and it was in there. Also, while the arm was over the basket, the wrist camera picked up my dog's head right next to it. The agent called <code>stop</code> on its own, waited for her to leave, and then opened the claw without moving the arm.
@@ -54,7 +54,7 @@
 
         <h2>Where it's at</h2>
         <p class="text-gray-300">
-            From December 1 to 17 the attempt log has 64 pickup attempts on about 20 household objects (socks, sponges, plushies, a dog toy, a ball) and 15 floor-wiping attempts. That's just my development log. The objects, methods and code all changed along the way, so I'm not giving a success rate from it. Next I want a fixed set of objects and starting positions, judged the same way every time.
+            So far the attempt log has 64 pickup attempts on about 20 household objects (socks, sponges, plushies, a dog toy, a ball) and 15 floor-wiping attempts. That's just my development log. The objects, methods and code all changed along the way, so I'm not giving a success rate from it. Next I want a fixed set of objects and starting positions, judged the same way every time.
         </p>
     </article>
 

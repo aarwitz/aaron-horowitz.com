@@ -18,7 +18,7 @@
     <div id="site-header"></div>
 
     <article>
-        <p class="text-sm text-gray-500">Robot log · Stage 2 · July–August 2026</p>
+        <p class="text-sm text-gray-500">Robot log · Stage 2</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Fine-tuning π0 to pick up a sock</h1>
         <p class="text-sm text-gray-400 mb-6">
             Self-built ROS2 mobile manipulator (Jetson Orin, Waveshare RoArm M2-S, 4-DOF, RealSense D455) ·
@@ -61,10 +61,10 @@
 
         <h2>Results</h2>
         <p class="text-gray-300">
-            The first live session was July 24, with three attempts. On attempt 1 it almost had it but closed about 30 mm too high and knocked the sock away. On attempt 2 it picked up the sock and kept cycling pick and place, but it turned out it was running when I hadn't told it to (a stop I never verified had left the policy going), so I don't count that one. Attempt 3 is recorded in a rosbag. It grabbed the sock 3 s in and lifted it, then dropped it about 40 mm up, went back down and froze.
+            The first live session had three attempts. On attempt 1 it almost had it but closed about 30 mm too high and knocked the sock away. On attempt 2 it picked up the sock and kept cycling pick and place, but it turned out it was running when I hadn't told it to (a stop I never verified had left the policy going), so I don't count that one. Attempt 3 is recorded in a rosbag. It grabbed the sock 3 s in and lifted it, then dropped it about 40 mm up, went back down and froze.
         </p>
         <p class="text-gray-300 mt-3">
-            I did some informal trials in August, including a second checkpoint that also used the wrist camera. Mostly the policy froze instead of grabbing anything, and that's how I figured out the data problem below. I haven't done a proper evaluation, so I'm not giving a success rate. Before I got to one I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
+            Later I did some informal trials, including a second checkpoint that also used the wrist camera. Mostly the policy froze instead of grabbing anything, and that's how I figured out the data problem below. I haven't done a proper evaluation, so I'm not giving a success rate. Before I got to one I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
         </p>
 
         <h2>What I learned</h2>
