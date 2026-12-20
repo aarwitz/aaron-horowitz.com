@@ -78,10 +78,10 @@
   <div class="row"><span><span class="org">Cognex</span> <span class="title">— Software Engineer</span></span><span class="when">Dec 2023 – May 2026</span></div>
   <div class="sub">In-Sight, Cognex's factory vision system · C++17, C# / WPF</div>
   <ul>
-    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/VisionTools/use-trainbead-tool.htm">TrainBead / InspectBead</a>:</b> turned vision algorithms into tools that factory operators run themselves, from the firmware up to the C# desktop app, and owned them through deployment, testing and maintenance.</li>
-    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/Help_ISVS/Content/Topics/utilities/enterprise-connectivity.htm">Enterprise Connectivity</a>:</b> wrote the C++ that talks to the machine: communication protocols, image acquisition and triggering, device I/O and the on-device runtime that executes vision jobs, on products including the <a class="u" href="https://docs.cognex.com/isvs_2520/web/EN/L38/Content/Topics/introduction/about.htm">In-Sight L38</a>.</li>
+    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/VisionTools/use-trainbead-tool.htm">TrainBead / InspectBead</a>:</b> co-developed vision algorithms such as for weld and glue-bead inspection and integrated them into tools that factory operators run themselves, owning them through deployment, testing, and maintenance.</li>
+    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/Help_ISVS/Content/Topics/utilities/enterprise-connectivity.htm">Enterprise Connectivity</a>:</b> built the bidirectional MQTT service that links In-Sight cameras to the plant network: a C++ publisher on its own thread, so the network never adds to inspection cycle time, and a C# side panel in In-Sight Vision Suite for picking which tool results to publish as typed metrics, built to a major automaker's API spec.</li>
     <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/syshealth.htm">In-Sight System Health</a>:</b> built on-device diagnostics for buffer use, memory and inference latency, so failures could be traced in the field.</li>
-    <li><b>Hardware-in-the-loop testing:</b> for timing faults, built a bench that lines up oscilloscope captures of encoder pulses and camera triggers with GDB and kernel logs.</li>
+    <li><b>Hardware-in-the-loop testing:</b> wrote device-side C++ for communication protocols, image acquisition and triggering, and device I/O on products including the <a class="u" href="https://docs.cognex.com/isvs_2520/web/EN/L38/Content/Topics/introduction/about.htm">In-Sight L38</a>, and built a bench that lines up oscilloscope captures of encoder pulses and camera triggers with GDB and kernel logs to trace timing faults.</li>
     <li><b>Customer escalations:</b> owned difficult escalations end to end, finding root causes across GUI, firmware, inference and hardware. Ran demos in live production conditions.</li>
   </ul>
 </div>
@@ -89,7 +89,7 @@
 <div class="role">
   <div class="row"><span><span class="org">Cognex</span> <span class="title">— Associate Software Engineer</span></span><span class="when">Jun 2022 – Dec 2023</span></div>
   <ul>
-    <li><b>Automotive robot bin picking:</b> integrated path planning, 3D pose estimation and industrial robot APIs into one C++ system that met production targets for pick rate and placement accuracy.</li>
+    <li><b><a class="u" href="https://www.cognex.com/en/tools-and-resources/blogs-and-articles/your-bin-picking-robot-has-a-depth-problem">Automotive robot bin picking</a>:</b> integrated path planning, 3D pose estimation and industrial robot APIs into one C++ system that met production targets for pick rate and placement accuracy.</li>
     <li><b><a class="u" href="https://www.cognex.com/en/products/logistics-solutions/slx-3816">Conveyor package detection</a>:</b> trained the model that runs on the SLX-3816 on about 100,000 labeled images to find side-by-side and overlapping packages, shipping labels and barcodes. Built a closed-loop pipeline that fine-tunes it in production, cutting customer optimization from weeks to minutes.</li>
     <li><b><a class="u" href="https://aaron-horowitz.com/TextBasedPseudolabeling">Automatic labeling</a>:</b> hand labeling packages, barcodes and shipping labels was too slow and inconsistent to hit detection targets, so built a text-prompted labeler (Grounding DINO + SAM, rotated boxes) with Blender synthetic data. Labeling became 100x faster and F1 rose from 15% to 98% on new customer test sets.</li>
   </ul>
@@ -98,7 +98,7 @@
 <div class="role">
   <div class="row"><span><span class="org">LIDI Solutions</span> <span class="title">— Co-Founder &amp; Software Engineer · <a href="https://lidisolutions.ai/">lidisolutions.ai</a></span></span><span class="when">Jan 2025 – Present</span></div>
   <ul>
-    <li><b><a class="u" href="https://aaron-horowitz.com/log/2026-12-maggie-agent">Maggie</a>:</b> building a consumer home robot that kneels down, picks things up and puts them away. An AI agent runs it through measured tools behind a safety layer, takes missions by voice, and works from a 3D map of the home scanned with our iOS app.</li>
+    <li><b><a class="u" href="https://aaron-horowitz.com/log/2026-12-maggie-agent">Maggie</a>:</b> building a consumer home robot that picks things up and puts them away. An AI agent runs it through measured tools behind a safety layer, takes voice commands, and works from a 3D map of the home scanned with our iOS app.</li>
     <li><b><a class="u" href="https://runtapp.com/">tapp</a>:</b> created an agent harness that lets AI agents operate and verify real iOS, Android, web and desktop apps. Developed it against thousands of apps where one agent planted bugs and a second, blind to them, had to find them. Its revenue funds Maggie.</li>
     <li><b><a class="u" href="https://tm.lidisolutions.ai/">Work dispatch and release system</a>:</b> built the system the company runs on. People, machines and AI agents claim jobs from one prioritized queue; each job passes automated checks and review, risky ones wait for a person, and a controlled release puts them in production. 1,100+ jobs closed since October 2026.</li>
     <li><b><a class="u" href="https://www.eliteinhomefitness.com/">Elite In-Home Fitness</a>:</b> built MONTRA (<a class="u" href="https://apps.apple.com/us/app/montrafit/id6776424748">iOS</a>, <a class="u" href="https://montrafit.com/">web</a>) and ResiLife (<a class="u" href="https://apps.apple.com/us/app/resilife/id6761442654">App Store</a>) from scratch for one of Massachusetts' largest fitness companies, and automated its operations with tapp. MONTRA runs with zero employees. LIDI is at $5K MRR with two engineering hires.</li>
@@ -109,7 +109,8 @@
 <div class="role">
   <div class="row"><span><span class="org">Boston University Robotics Laboratory</span> <span class="title">— Graduate Research Assistant</span></span><span class="when">Jun 2021 – Jun 2022</span></div>
   <ul>
-    <li>Built and ran a distributed motion-sensor and camera system for human walking research, producing a labeled dataset of about 1 million frames. Credited in the lab's <a class="u" href="https://sites.bu.edu/nrl/files/2023/02/Koopman_pose_predictions_for_temporally_consistent_human_walking_estimations.pdf">IROS 2022 paper</a>.</li>
+    <li><b><a class="u" href="https://sites.bu.edu/nrl/files/2023/02/Koopman_pose_predictions_for_temporally_consistent_human_walking_estimations.pdf">Human walking dataset</a>:</b> built and ran a distributed IMU and camera system (STM32, I2C, ROS) for gait research, and led a five-person team that labeled about 1 million frames at 99.9% accuracy. Credited in the lab's IROS 2022 paper.</li>
+    <li><b><a class="u" href="https://www.instagram.com/p/CVTC3b-LpFw/">Ankle tracking</a>:</b> wrote a Kalman filter that tracks ankle position from IMU acceleration, using zero-velocity updates at each footstep to cancel drift, for the lab's human pose estimation system. Featured by BU College of Engineering.</li>
   </ul>
 </div>
 
