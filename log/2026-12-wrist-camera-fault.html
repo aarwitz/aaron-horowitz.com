@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The wrist camera that went quiet — Aaron Horowitz</title>
-<meta name="description" content="Sockbot's wrist camera stopped sending frames with no errors anywhere. I went from the logs to the OS to a multimeter and found one cracked resistor on a power rail.">
+<meta name="description" content="Maggie's wrist camera stopped sending frames with no errors anywhere. I went from the logs to the OS to a multimeter and found one cracked resistor on a power rail.">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ pre { background: #161b22; border: 1px solid #21262d; border-radius: .5rem; padd
 <article>
 <p class="text-sm text-gray-500">Robot log · Debugging</p>
 <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">The wrist camera that went quiet</h1>
-<p class="text-sm text-gray-400 mb-6">Sockbot's global-shutter USB wrist camera: present on the bus, no errors, zero frames</p>
+<p class="text-sm text-gray-400 mb-6">Maggie's global-shutter USB wrist camera: present on the bus, no errors, zero frames</p>
 
 <figure class="mb-6">
 <img src="media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box and arrow on a cracked surface-mount resistor next to a regulator" class="w-full rounded-lg border border-gray-800">
@@ -56,8 +56,8 @@ The last good frame and the first failure were two days apart, and nothing used 
 </p>
 
 <h2>2. Did my code change?</h2>
-<pre>git log --format='%h %ad' -- sockbot/cameras.py   # last change: over a week before it broke
-git diff --stat -- sockbot/cameras.py              # nothing uncommitted</pre>
+<pre>git log --format='%h %ad' -- maggie/cameras.py   # last change: over a week before it broke
+git diff --stat -- maggie/cameras.py              # nothing uncommitted</pre>
 <p class="text-gray-300 mt-3">No, it's the same code as when it worked.</p>
 
 <h2>3. Does the OS see it, and does the kernel complain?</h2>

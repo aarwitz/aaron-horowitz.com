@@ -64,8 +64,8 @@
             I also set up teleop with a Meta Quest 3 headset for recording demonstrations.
         </p>
         <figure class="my-6">
-            <video controls playsinline muted preload="metadata" poster="media/sockbot-vr-teleop-octopus-poster.jpg" class="w-full rounded-lg border border-gray-800">
-                <source src="media/sockbot-vr-teleop-octopus.mp4" type="video/mp4">
+            <video controls playsinline muted preload="metadata" poster="media/maggie-vr-teleop-octopus-poster.jpg" class="w-full rounded-lg border border-gray-800">
+                <source src="media/maggie-vr-teleop-octopus.mp4" type="video/mp4">
             </video>
             <figcaption class="mt-2 text-center text-sm text-gray-500">Teleop with a Meta Quest 3, picking up my dog's octopus toy and putting it in her basket.</figcaption>
         </figure>
@@ -86,7 +86,7 @@
             The freeze turned out to be pretty readable. When it failed, the arm stopped moving while the gripper flickered open and closed. That's behavior cloning averaging between two modes. x, y and z are delta actions, so when the model can't decide between going down and going up, the average is about zero and the arm just sits there. The gripper is an absolute command, so the same indecision bounces between the open and closed values. And it was unsure in exactly the states it had never seen, right after a miss, because I had deleted the failed picks from the training data.
         </p>
         <p class="text-gray-300 mt-3">
-            Later I trained a second checkpoint that also uses the wrist camera. In informal trials it mostly froze instead of grabbing. My plan was a few hundred episodes that keep the misses and retries in, for about another $4 of training, and I expect that would get rid of the freeze. I moved on to <a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a> before doing that, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
+            Later I trained a second checkpoint that also uses the wrist camera. In informal trials it mostly froze instead of grabbing. My plan was a few hundred episodes that keep the misses and retries in, for about another $4 of training, and I expect that would get rid of the freeze. I moved on to <a href="2026-12-maggie-agent.html" class="text-blue-400 hover:underline">stage 3</a> before doing that, since agent harnesses had become a more practical way to get a robot doing useful things in a new home.
         </p>
 
         <h2>What I learned</h2>
