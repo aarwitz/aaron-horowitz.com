@@ -36,20 +36,13 @@
         <p class="text-gray-300">
             The agent has about fifteen tools, like look, locate, pick, carry, drop, drive, wipe, say, ask and stop. Each one makes a single attempt and sends back what it measured, with pictures. None of them retry, and none of them say whether a pickup worked, since the arm finishing a move doesn't mean it's holding anything. The agent decides that itself from the claw angle, the claw load and before and after pictures, then logs the result along with its evidence. A second model can also re-judge an attempt from just the pictures, without seeing what the first one decided.
         </p>
-<pre>agent ── tools ──┐
-                 ├─→ robot server ─→ safety checks ─→ arm
-Quest ── page ───┘         ├─→ wheel program ─→ base
-                           └─→ cameras</pre>
+<pre>agent ── tools ─→ robot server ─→ safety checks ─→ arm
+                       ├─→ wheel program ─→ base
+                       └─→ cameras</pre>
         <p class="text-gray-300 mt-3">
-            There's a lot around that too. A safety layer checks every command before it gets to the arm. A separate wheel program stops the base if the server exits, freezes or stops talking. There's a hold that makes every moving tool refuse until I lift it. A web page shows both cameras live, what the agent is aiming at, and what it's saying and asking. I can also teleop with a Meta Quest 3 and record and replay demos, and give it missions by voice ("Hey Jarvis, …"), with the wake word and speech-to-text running on the robot.
+            There's a lot around that too. A safety layer checks every command before it gets to the arm. A separate wheel program stops the base if the server exits, freezes or stops talking. There's a hold that makes every moving tool refuse until I lift it. A web page shows both cameras live, what the agent is aiming at, and what it's saying and asking. I can also give it missions by voice ("Hey Jarvis, …"), with the wake word and speech-to-text running on the robot.
         </p>
 
-        <figure class="my-6">
-            <video controls playsinline muted preload="metadata" poster="media/sockbot-vr-teleop-octopus-poster.jpg" class="w-full rounded-lg border border-gray-800">
-                <source src="media/sockbot-vr-teleop-octopus.mp4" type="video/mp4">
-            </video>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Teleop with a Meta Quest 3, picking up my dog's octopus toy and putting it in her basket.</figcaption>
-        </figure>
 
         <h2>First autonomous run</h2>
         <p class="text-gray-300">

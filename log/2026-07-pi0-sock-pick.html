@@ -44,6 +44,15 @@
         <p class="text-gray-300">
             I teleoperate from a web page with WASD keys. The arm's built-in "move to XYZ" command turned out to block, and if I sent commands too fast it could lock up the controller. Switching to a non-blocking setpoint command and limiting acceleration on the server fixed it. The gripper only moves one jaw, against a fixed backstop, so coming straight down on a scrunched-up sock doesn't work. What does work is sweeping sideways on the way down so the sock gets dragged into the fixed jaw. I check the grip with the gripper servo's torque reading as a rough force sensor.
         </p>
+        <p class="text-gray-300 mt-3">
+            I also set up teleop with a Meta Quest 3 headset for recording demonstrations.
+        </p>
+        <figure class="my-6">
+            <video controls playsinline muted preload="metadata" poster="media/sockbot-vr-teleop-octopus-poster.jpg" class="w-full rounded-lg border border-gray-800">
+                <source src="media/sockbot-vr-teleop-octopus.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Teleop with a Meta Quest 3, picking up my dog's octopus toy and putting it in her basket.</figcaption>
+        </figure>
 
         <h2>Data and training</h2>
         <p class="text-gray-300">
