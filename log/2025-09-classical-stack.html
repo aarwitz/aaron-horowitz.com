@@ -43,7 +43,7 @@
         </p>
 
         <p class="text-gray-300">
-            The first version of the robot was a pretty standard modular pipeline, all running on the Jetson. A YOLOv8 model I fine-tuned finds things, depth gives me a 3D point for each one, GG-CNN predicts a grasp pose, and visual SLAM, nvblox and Nav2 handle getting around. A state machine runs the whole thing. It wanders until it sees something, drives up to it, picks it up and takes it to the basket.
+            Once the <a href="2025-06-initial-hardware.html" class="text-blue-400 hover:underline">hardware was together</a>, I built a modular pipeline on the Jetson. A YOLOv8 model I fine-tuned finds things, depth gives me a 3D point for each one, GG-CNN predicts a grasp pose, and visual SLAM, nvblox and Nav2 handle getting around. A state machine runs the whole thing. It wanders until it sees something, drives up to it, picks it up and takes it to the basket.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
@@ -90,22 +90,10 @@
             <li><strong>The IR dots and SLAM.</strong> The D455 projects IR dots to get depth on plain surfaces, but the dots move with the robot, so visual SLAM tracked them and thought the robot wasn't moving. I set the projector to switch on and off every other frame and split the stream: frames without dots go to SLAM as stereo pairs, and frames with dots go to depth for nvblox and perception.</li>
         </ul>
 
-        <figure class="my-6">
-            <img src="media/stage1-wiring.png" alt="Wiring diagram: LiPo battery, power distribution board, buck converter, level converter, HiWonder motor driver, RoArm-M2-S, RealSense D455 and Jetson Orin Nano GPIO header" class="w-full rounded-lg border border-gray-800 bg-white">
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Wiring. The LiPo goes through a distribution board to the arm, motor driver and Jetson. The motor driver talks to the Jetson over I²C through a level shifter.</figcaption>
-        </figure>
-
         <h2>Why I moved on</h2>
         <p class="text-gray-300">
             It worked in our apartment, but every piece of it was tuned for our apartment. Even big lighting changes in our own place made detection drop off a lot. Getting it working in someone else's home would have meant collecting new data and re-tuning everything, and that doesn't scale. So I started looking at models that actually understand what they're looking at. First I tried a vision-language-action model (<a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">stage 2</a>), and then an AI agent driving the robot through tools (<a href="2026-12-sockbot-agent.html" class="text-blue-400 hover:underline">stage 3</a>).
         </p>
-
-        <figure class="mt-6">
-            <video controls playsinline muted preload="metadata" poster="media/stage1-driving-poster.jpg" class="w-full sm:w-1/2 mx-auto rounded-lg border border-gray-800">
-                <source src="media/stage1-driving.mp4" type="video/mp4">
-            </video>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Early driving test. The small hard mecanum wheels vibrate quite a bit, which ended up mattering for SLAM and depth.</figcaption>
-        </figure>
     </article>
 
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>

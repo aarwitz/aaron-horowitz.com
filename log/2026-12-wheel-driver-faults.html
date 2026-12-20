@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The wheel driver that stops answering — Aaron Horowitz</title>
+    <meta name="description" content="What I found when the HiWonder wheel driver dropped off I²C, why I ramp the motors now, and what I still need to measure.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+        code { color: #79c0ff; font-size: .9em; }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+<div class="max-w-3xl mx-auto">
+    <div id="site-header"><!-- generated from header.html by scripts/sync-header.py -->
+<style>
+  .site-nav { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem 1.5rem; padding:.5rem 0 1.25rem; margin-bottom:1.5rem; border-bottom:1px solid #21262d; }
+  .site-nav .brand { font-family: Inter, system-ui, sans-serif; font-weight:700; font-size:1.25rem; color:#f0f6fc; text-decoration:none; letter-spacing:.01em; }
+  .site-nav .links { display:flex; flex-wrap:wrap; gap:1.25rem; font-size:.95rem; }
+  .site-nav .links a { color:#8b949e; text-decoration:none; }
+  .site-nav .links a:hover { color:#58a6ff; }
+</style>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="../index.html">Aaron Horowitz</a>
+  <div class="links">
+    <a href="../AaronHorowitzResume.pdf">Resume</a>
+    <a href="https://github.com/aarwitz" target="_blank" rel="noopener">GitHub</a>
+    <a href="../about.html">About Me</a>
+  </div>
+</nav>
+</div><!-- /site-header -->
+
+    <article>
+        <p class="text-sm text-gray-500">Robot log · Debugging</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">The wheel driver that stops answering</h1>
+
+        <p class="text-gray-300">Sometimes the robot starts to drive and a few seconds later tells me the motor driver is disconnected. It might answer again on the next attempt. Once it stayed off the I²C bus with its power light still on. The board is still in the robot. For now I drive in short bursts with a ramp up and down.</p>
+
+        <h2>What I could make happen on the bench</h2>
+        <p class="text-gray-300">I took the floor out of it first and ran the wheels in the air. I wanted to know whether I was overwhelming the board with encoder reads. I also found out that the speed register I was writing already uses the board’s encoder feedback. The extra PID loop I tried on the Jetson had been sitting on top of that one. <a href="https://github.com/PX4/PX4-Autopilot/blob/main/src/drivers/hiwonder_emm/HiwonderEMM.cpp" class="text-blue-400 hover:underline">PX4’s driver</a></p>
+        <ul class="list-disc pl-6 space-y-2 text-gray-300">
+            <li><strong>Still or spinning steadily.</strong> About 75,000 I²C transactions with the wheels still and another 55,000 with them spinning steadily. No errors in either test.</li>
+            <li><strong>Reversing abruptly.</strong> At the highest test speed it failed in all three runs with writes alone. It also failed at two lower speeds. The board normally reported about 8.1 V on its supply. Some reversal runs reported 5.2–6.0 V around the failures.</li>
+            <li><strong>Back on the floor.</strong> I got timeouts during starts and stops, and a couple in the middle of a turn. On another day the board disappeared after arm work, with the wheels stopped. A quick power cycle didn’t bring it back. Leaving it off longer did.</li>
+        </ul>
+
+        <h2>Why I’m ramping it for now</h2>
+        <p class="text-gray-300">My original ramp zeroed out the little speed commands. It jumped from stopped straight to the first command above the cutoff, which is exactly the step I was trying to avoid. I lowered the cutoff so the wheel board actually gets the small steps. It makes for gentler starts and stops. I still keep the moves short and treat a missed reply or bad encoder reading as a drive fault.</p>
+
+        <h2>What I still need to measure</h2>
+        <p class="text-gray-300">A brief power dip is my leading guess. The <a href="2025-06-initial-hardware.html" class="text-blue-400 hover:underline">arm and wheel driver share a battery</a>, and the voltage I have so far comes from the same board that stops answering. I want a scope trace of the motor input and the board’s logic supply at the same time, then a trace on the battery side of the buck converter. That should tell me whether the dip starts at the pack, across the converter, or on the board. I’ll pick a hardware change after I have that trace, then repeat the same floor runs with the same logging.</p>
+    </article>
+
+    <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
+</div>
+</body>
+</html>

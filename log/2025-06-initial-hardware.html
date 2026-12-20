@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The first hardware build — Aaron Horowitz</title>
+    <meta name="description" content="The parts I picked for the first version of my mobile manipulator, how I wired them, and what I saw on its first drive.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+        code { color: #79c0ff; font-size: .9em; }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+<div class="max-w-3xl mx-auto">
+    <div id="site-header"><!-- generated from header.html by scripts/sync-header.py -->
+<style>
+  .site-nav { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem 1.5rem; padding:.5rem 0 1.25rem; margin-bottom:1.5rem; border-bottom:1px solid #21262d; }
+  .site-nav .brand { font-family: Inter, system-ui, sans-serif; font-weight:700; font-size:1.25rem; color:#f0f6fc; text-decoration:none; letter-spacing:.01em; }
+  .site-nav .links { display:flex; flex-wrap:wrap; gap:1.25rem; font-size:.95rem; }
+  .site-nav .links a { color:#8b949e; text-decoration:none; }
+  .site-nav .links a:hover { color:#58a6ff; }
+</style>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="../index.html">Aaron Horowitz</a>
+  <div class="links">
+    <a href="../AaronHorowitzResume.pdf">Resume</a>
+    <a href="https://github.com/aarwitz" target="_blank" rel="noopener">GitHub</a>
+    <a href="../about.html">About Me</a>
+  </div>
+</nav>
+</div><!-- /site-header -->
+
+    <article>
+        <p class="text-sm text-gray-500">Robot log · Hardware</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">The first hardware build</h1>
+
+        <p class="text-gray-300">I wanted a robot that could get to a sock on the floor, pick it up and carry it to a basket. I started with a four-wheel chassis, a small arm and a depth camera. My early test scripts talked to the wheels and the arm separately. There was no reason to bring ROS into it until I could make both move on their own.</p>
+
+        <figure class="my-6">
+            <video controls playsinline muted preload="metadata" poster="media/stage1-driving-poster.jpg" class="w-full sm:w-1/2 mx-auto rounded-lg border border-gray-800">
+                <source src="media/stage1-driving.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">An early forward run. The arm and the RealSense are on the chassis and the wiring is still exposed.</figcaption>
+        </figure>
+
+        <h2>What I put on it</h2>
+        <ul class="list-disc pl-6 space-y-2 text-gray-300">
+            <li><strong>HiWonder mecanum chassis.</strong> The kit gave me the aluminum frame, four geared JGB37-528 motors with encoders, wheels and a four-channel driver. I could shift the base sideways to line up the claw without turning the whole robot.</li>
+            <li><strong>Waveshare RoArm-M2-S.</strong> It came with a claw, an ESP32 controller and five servos on one serial bus. Two of those servos drive the shoulder. I could send commands from the Jetson over USB and get joint position and load back. <a class="text-blue-400 hover:underline" href="https://www.waveshare.com/product/roarm-m2-s.htm">Arm specs</a></li>
+            <li><strong>RealSense D455 and Jetson Orin Nano.</strong> The D455 gave me color and depth, so I could eventually go from “the sock is at this pixel” to “the claw needs to go here.” The Jetson sat on the robot and ran the camera and arm code, with a GPU available for detection and mapping later.</li>
+        </ul>
+
+        <h2>Power and wiring</h2>
+        <p class="text-gray-300">I wired one 3-cell LiPo to a distribution board. The arm and Jetson got their own branches off the board, and an adjustable buck converter fed the wheel driver. The Jetson talked to the wheel driver over I²C through a level shifter. The arm and camera each had a USB connection. The rest of the parts list was a main power switch and a 3D-printed bracket.</p>
+
+        <figure class="my-6">
+            <a href="media/stage1-wiring.png">
+                <img src="media/stage1-wiring.png" alt="Original schematic showing the battery, distribution board, wheel driver and buck converter, I²C level shifter, arm, camera and Jetson" class="w-full max-w-xl mx-auto rounded-lg border border-gray-800 bg-white">
+            </a>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">My original wiring drawing. Click it to read the pin labels.</figcaption>
+        </figure>
+
+        <p class="text-gray-300">The first thing I noticed on the floor was how much the little hard wheels shook the robot on a straight run. I expected some vibration from the rollers. Seeing it in the video made me wonder what that would do to the camera. It ended up mattering both for estimating the robot’s motion and for reading depth. Those were the next two things I had to get working.</p>
+        <p class="mt-4 text-sm"><a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">Next: a classical robot stack on the Jetson →</a></p>
+    </article>
+
+    <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
+</div>
+</body>
+</html>
