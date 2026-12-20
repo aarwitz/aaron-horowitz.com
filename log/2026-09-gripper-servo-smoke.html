@@ -37,7 +37,7 @@
         <p class="text-sm text-gray-500">Robot log · Debugging</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">I smoked the gripper servo</h1>
 
-        <p class="text-gray-300">In September 2026 I left the claw clamped on a rope dog toy while I carried the robot between rooms. The arm was sitting still when I saw smoke coming out of the gripper. I cut power. I thought I’d left a motion test running, but the command log showed the last test had already ended. The claw was still powered and trying to hold its position. The two load readings I saved went from −660 to zero as the jaw opened slightly.</p>
+        <p class="text-gray-300">I put tape on the inside of the gripper fingers. When the arm tried to home, it told the claw to close to its usual position. The tape got in the way before the claw reached that angle, so the servo kept pushing with nowhere to go. I saw smoke coming out of the gripper and cut power.</p>
 
         <h2>The arm powers up, but nothing moves</h2>
         <p class="text-gray-300">Afterward the ESP32 still booted and answered over USB, but the arm wouldn’t home. The boot log said <code>Init failed, skip moveInit</code> after the bus check. The joint angles coming back over USB were firmware defaults and all the loads were zero. I could talk to the controller. The controller couldn’t talk to its servos.</p>
@@ -49,7 +49,7 @@
 
         <h2>It answered, but it was still stuck</h2>
         <p class="text-gray-300">The new servo was reporting about 554 steps at the closed stop. The firmware wouldn’t send it anything below 700. I could ask it to move to several different angles and get the same clamped target every time. The load reading made it clear the jaw was pushing against its stop. I lowered the torque limit, recalibrated the servo’s zero with the jaws closed, then checked that it could make the full trip open and back. It still did after a cold boot.</p>
-        <p class="mt-4 text-gray-300">The arm is back in service. I can confirm the old controller’s bus had failed. I threw away the burnt servo before measuring it, so I can’t tell whether the gripper took the board with it or the board failed first and left the claw holding. I added logging for the joint loads and the controller’s serial output. Next time I want a trace of what the arm was doing while it looked like it was doing nothing.</p>
+        <p class="mt-4 text-gray-300">The arm is back in service. The tape kept the claw from closing during homing, and the board swap confirmed the old controller’s bus had also failed. I threw away the burnt servo before measuring it, so I can’t say exactly how the bus driver was damaged. I added logging for the joint loads and the controller’s serial output. Next time I want a trace of what the arm was doing while it looked like it was doing nothing.</p>
     </article>
 
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
