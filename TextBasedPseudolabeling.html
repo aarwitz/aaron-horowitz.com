@@ -86,33 +86,65 @@
 
         <section id="try-demo" class="glow rounded-lg mb-8" aria-labelledby="demo-title">
             <h2 id="demo-title">Try the demo</h2>
-            <p class="demo-description">Pick a conveyor image and a prompt to see the masks and rotated boxes Grounding DINO and SAM proposed. Results are precomputed.</p>
+            <p class="demo-description">Explore visually checked Grounding DINO detections and SAM masks.</p>
 
-            <fieldset id="demo-controls" disabled>
+            <fieldset id="demo-controls" class="demo-workspace" disabled>
                 <legend class="sr-only">Demo controls</legend>
-                <div id="demo-samples" class="demo-samples" role="group" aria-label="Sample images"></div>
-                <form id="demo-form">
-                    <label for="demo-prompt">Text prompt</label>
-                    <div class="demo-form-row">
-                        <input id="demo-prompt" type="text" maxlength="120" autocomplete="off" placeholder="e.g. shipping label" required>
-                        <button class="demo-primary" type="submit">Run prompt</button>
-                        <button class="demo-secondary" id="demo-upload" type="button">Upload image</button>
-                    </div>
-                </form>
-                <div id="demo-prompts" class="demo-prompts" role="group" aria-label="Example prompts"></div>
-                <div class="demo-display-options">
-                    <label><input id="demo-masks" type="checkbox" checked> Masks</label>
-                    <label><input id="demo-boxes" type="checkbox" checked> Rotated boxes</label>
+                <div class="demo-panel">
+                    <label for="demo-samples">Sample image</label>
+                    <select id="demo-samples"></select>
+                    <div id="demo-prompts" class="demo-prompts" role="group" aria-label="Text prompt"></div>
+                    <form id="demo-form">
+                        <label class="sr-only" for="demo-prompt">Custom prompt</label>
+                        <div class="demo-form-row">
+                            <input id="demo-prompt" type="text" maxlength="120" autocomplete="off" placeholder="Enter a prompt" required>
+                            <button class="demo-primary" type="submit">Run</button>
+                            <button class="demo-secondary" id="demo-upload" type="button">Upload image</button>
+                        </div>
+                    </form>
+                    <details class="demo-filters">
+                        <summary>Detection filters</summary>
+                        <div class="demo-filter-body">
+                            <label for="demo-confidence">Minimum confidence <output id="demo-confidence-value"></output></label>
+                            <input id="demo-confidence" type="range" min="0" max="100" step="1">
+                            <label for="demo-min-area">Minimum box area <output id="demo-min-area-value"></output></label>
+                            <input id="demo-min-area" type="range" min="0" max="100" step="1">
+                            <label for="demo-max-area">Maximum box area <output id="demo-max-area-value"></output></label>
+                            <input id="demo-max-area" type="range" min="0" max="100" step="1">
+                            <p>Filters apply to saved detections. Box area is a percentage of the image. A region keeps boxes whose centers are inside it.</p>
+                            <label class="demo-filtered-toggle"><input id="demo-filtered" type="checkbox"> Show filtered boxes</label>
+                            <div class="demo-form-row">
+                                <button class="demo-secondary" id="demo-roi" type="button" aria-pressed="false">Draw region</button>
+                                <button class="demo-secondary" id="demo-reset" type="button">Reset filters</button>
+                            </div>
+                            <p id="demo-roi-help" hidden>Drag on the image to set a region. With the image focused, use arrow keys to move it and Shift + arrows to resize it. Escape clears it.</p>
+                        </div>
+                    </details>
                 </div>
-            </fieldset>
 
-            <figure id="demo-preview" hidden>
-                <div class="demo-image">
-                    <img id="demo-image" alt="">
-                    <canvas id="demo-overlay" aria-hidden="true"></canvas>
+                <figure id="demo-preview" hidden>
+                    <div id="demo-image-frame" class="demo-image">
+                        <img id="demo-image" alt="">
+                        <canvas id="demo-overlay" aria-label="Detection image and region of interest"></canvas>
+                    </div>
+                    <figcaption>
+                        <div class="demo-display-options">
+                            <label><input id="demo-masks" type="checkbox" checked> Masks</label>
+                            <label><input id="demo-boxes" type="checkbox" checked> Rotated boxes</label>
+                            <button id="demo-enlarge" type="button">Enlarge image</button>
+                        </div>
+                        <p id="demo-status" role="status"></p>
+                    </figcaption>
+                </figure>
+            </fieldset>
+            <p id="demo-loading" role="status">Loading examples…</p>
+            <dialog id="demo-detail" aria-labelledby="demo-detail-title">
+                <div class="demo-detail-heading">
+                    <h3 id="demo-detail-title"></h3>
+                    <form method="dialog"><button class="demo-secondary" autofocus>Close</button></form>
                 </div>
-            </figure>
-            <p id="demo-status" role="status">Loading examples…</p>
+                <canvas id="demo-detail-image"></canvas>
+            </dialog>
             <noscript>Enable JavaScript to switch between the examples.</noscript>
 
             <dialog id="demo-access" aria-labelledby="demo-access-title">
