@@ -8,6 +8,8 @@
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pseudolabel-playground.css">
+  <script src="pseudolabel-playground.js" defer></script>
 
   <style>
     :root {
@@ -63,6 +65,7 @@
                     </p>
 
                     <div class="mt-4 flex flex-wrap gap-2 items-center">
+                        <a class="demo-primary" href="#try-demo">Try the demo</a>
                         <a href="https://github.com/aarwitz/GroundingDINO_Autolabeling" target="_blank" rel="noopener"
                            class="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-blue-600/20 border border-blue-500/30 text-blue-300 text-sm hover:bg-blue-600/30 transition">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -80,6 +83,47 @@
                 </div>
             </div>
         </header>
+
+        <section id="try-demo" class="glow rounded-lg mb-8" aria-labelledby="demo-title">
+            <h2 id="demo-title">Try the demo</h2>
+            <p class="demo-description">Pick a conveyor image and a prompt to see the masks and rotated boxes Grounding DINO and SAM proposed. Results are precomputed.</p>
+
+            <fieldset id="demo-controls" disabled>
+                <legend class="sr-only">Demo controls</legend>
+                <div id="demo-samples" class="demo-samples" role="group" aria-label="Sample images"></div>
+                <form id="demo-form">
+                    <label for="demo-prompt">Text prompt</label>
+                    <div class="demo-form-row">
+                        <input id="demo-prompt" type="text" maxlength="120" autocomplete="off" placeholder="e.g. shipping label" required>
+                        <button class="demo-primary" type="submit">Run prompt</button>
+                        <button class="demo-secondary" id="demo-upload" type="button">Upload image</button>
+                    </div>
+                </form>
+                <div id="demo-prompts" class="demo-prompts" role="group" aria-label="Example prompts"></div>
+                <div class="demo-display-options">
+                    <label><input id="demo-masks" type="checkbox" checked> Masks</label>
+                    <label><input id="demo-boxes" type="checkbox" checked> Rotated boxes</label>
+                </div>
+            </fieldset>
+
+            <figure id="demo-preview" hidden>
+                <div class="demo-image">
+                    <img id="demo-image" alt="">
+                    <canvas id="demo-overlay" aria-hidden="true"></canvas>
+                </div>
+            </figure>
+            <p id="demo-status" role="status">Loading examples…</p>
+            <noscript>Enable JavaScript to switch between the examples.</noscript>
+
+            <dialog id="demo-access" aria-labelledby="demo-access-title">
+                <h3 id="demo-access-title">Ask Aaron for code to try your own images</h3>
+                <p>Public examples use saved results. Email me for access to run your own images and prompts.</p>
+                <div class="demo-form-row">
+                    <a class="demo-primary" href="mailto:aaronhwitz@gmail.com?subject=Pseudolabeling%20demo%20access">Email Aaron</a>
+                    <form method="dialog"><button class="demo-secondary" autofocus>Close</button></form>
+                </div>
+            </dialog>
+        </section>
 
         <!-- Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
