@@ -97,13 +97,6 @@ That resistor is part of the regulator's feedback divider. Two resistors scale t
 This lines up with the timeline. Small surface-mount resistors crack pretty easily from a knock or the board flexing, and the camera got handled during the shell rebuild and was getting swung around by the new arm move.
 </p>
 
-<h2>What I'm changing</h2>
-<p class="text-gray-300">
-What bothers me more is that the robot ran for three days with a dead wrist camera and never said anything. Tasks kept going and judged grips without it. So now there's a health check at startup and before every task that asks each sensor for an actual frame instead of just checking that it's plugged in. Tasks list which sensors they need, and the robot tells me when one is down. On the hardware side I'm adding strain relief and a service loop on the arm cable, and limiting how far the arm can swing.
-</p>
-<p class="text-gray-300 mt-3">
-For the camera itself, I'll either replace the resistor and measure the rail again or just swap in a new camera.
-</p>
 </article>
 
 <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
