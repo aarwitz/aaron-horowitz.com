@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>I smoked the gripper servo — Aaron Horowitz</title>
+    <title>Gripper servo smoked — Aaron Horowitz</title>
     <meta name="description" content="How I traced a smoking RoArm gripper and a dead servo bus, replaced the parts, and got the arm working again.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,21 +37,13 @@
         <p class="text-sm text-gray-500">Robot log · Debugging</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">I smoked the gripper servo</h1>
 
-        <p class="text-gray-300">I put tape on the inside of the gripper fingers. When the arm tried to home, it told the claw to close to its usual position. The tape got in the way before the claw reached that angle, so the servo kept pushing with nowhere to go. I saw smoke coming out of the gripper and cut power.</p>
+        <p class="text-gray-300">To get a better grip on tough-to-pick objects, I put rubber tape on the inside of the gripper fingers. When the arm tried to home at startup, the firmware actually did not have a maximum load set on the end effector servo and it kept increasing current to the servo. I saw smoke coming out of the gripper and quickly cut power.</p>
 
-        <h2>The arm powers up, but nothing moves</h2>
-        <p class="text-gray-300">Afterward the ESP32 still booted and answered over USB, but the arm wouldn’t home. The boot log said <code>Init failed, skip moveInit</code> after the bus check. The joint angles coming back over USB were firmware defaults and all the loads were zero. I could talk to the controller. The controller couldn’t talk to its servos.</p>
-        <p class="mt-4 text-gray-300">I thought the servos might have lost power. My first meter reading said zero because the probes hadn’t actually reached the recessed contacts. I redid it and found the servo supply at the board and out at the elbow. The data line was the one that looked wrong. With every servo disconnected, it sat at 0.22–0.36 V, and with power and USB disconnected it measured about 35 Ω to ground. I’d taken the whole arm off the bus and the line was still being held low.</p>
+        <p class="text-gray-300">The arm's ESP32 powered up and communicated over TCP/IP, but the arm did not home on startup. The boot log said Init failed, skip moveInit after the bus check. The boot log said <code>Init failed, skip moveInit</code> after the bus check. The joint angles coming back over USB were firmware defaults and all the loads were zero.</p>
 
-        <h2>A new gripper didn’t bring it back</h2>
-        <p class="text-gray-300">The replacement ST3215 changed nothing on the old controller. The new controller was another detour. It powered up looking for an SD card because it came with generic demo firmware. My own ROS node also got in the way of flashing by grabbing the serial port. Once I had the arm firmware on the new board, the same cable and surviving servos gave me real feedback and the arm homed. That swap was the check I’d wanted all along.</p>
-        <p class="mt-4 text-gray-300">The gripper was still missing. A new servo comes up as ID 1 and the arm expects the gripper at 15. The firmware said <code>All bus servos status checked</code>, so I read the actual check. It checks the base, shoulders and elbow. It never checks the gripper. I enabled the firmware’s diagnostic output, scanned the bus and got the new servo answering at 15.</p>
-
-        <h2>It answered, but it was still stuck</h2>
-        <p class="text-gray-300">The new servo was reporting about 554 steps at the closed stop. The firmware wouldn’t send it anything below 700. I could ask it to move to several different angles and get the same clamped target every time. The load reading made it clear the jaw was pushing against its stop. I lowered the torque limit, recalibrated the servo’s zero with the jaws closed, then checked that it could make the full trip open and back. It still did after a cold boot.</p>
-        <p class="mt-4 text-gray-300">The arm is back in service. The tape kept the claw from closing during homing, and the board swap confirmed the old controller’s bus had also failed. I threw away the burnt servo before measuring it, so I can’t say exactly how the bus driver was damaged. I added logging for the joint loads and the controller’s serial output. Next time I want a trace of what the arm was doing while it looked like it was doing nothing.</p>
-    </article>
-
+        <h2>A new servo didn’t bring it back</h2>
+        <p class="text-gray-300">The replacement ST3215 changed nothing on the old controller. A new servo comes up as ID 1 and the arm expects the gripper at 15.</p>
+        <p class="text-gray-300">Once the arm was finally back up and running, I made sure to set and enforcce load limits on the servos.</p>
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
 </div>
 </body>

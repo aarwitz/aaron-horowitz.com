@@ -37,7 +37,8 @@
         <p class="text-sm text-gray-500">Robot log · Hardware</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">The first hardware build</h1>
 
-        <p class="text-gray-300">I wanted a robot that could get to a sock on the floor, pick it up and carry it to a basket. I started with a four-wheel chassis, a small arm and a depth camera. My early test scripts talked to the wheels and the arm separately. There was no reason to bring ROS into it until I could make both move on their own.</p>
+        <p class="text-gray-300">I think their could be a market for a small robot that both clears the floor of objects, and also mops and vacuums. The last two are mostly solved so I started with a four-wheel chassis, a small arm and a depth camera. My early test scripts talked to the wheels and the arm separately.
+            I was exploring the API for the 4-axis arm and the motor board firmware, writing hardcoded driving and pick-and-place demos.</p>
 
         <figure class="my-6">
             <video controls playsinline muted preload="metadata" poster="media/stage1-driving-poster.jpg" class="w-full sm:w-1/2 mx-auto rounded-lg border border-gray-800">
@@ -48,22 +49,22 @@
 
         <h2>What I put on it</h2>
         <ul class="list-disc pl-6 space-y-2 text-gray-300">
-            <li><strong>HiWonder mecanum chassis.</strong> The kit gave me the aluminum frame, four geared JGB37-528 motors with encoders, wheels and a four-channel driver. I could shift the base sideways to line up the claw without turning the whole robot.</li>
-            <li><strong>Waveshare RoArm-M2-S.</strong> It came with a claw, an ESP32 controller and five servos on one serial bus. Two of those servos drive the shoulder. I could send commands from the Jetson over USB and get joint position and load back. <a class="text-blue-400 hover:underline" href="https://www.waveshare.com/product/roarm-m2-s.htm">Arm specs</a></li>
-            <li><strong>RealSense D455 and Jetson Orin Nano.</strong> The D455 gave me color and depth, so I could eventually go from “the sock is at this pixel” to “the claw needs to go here.” The Jetson sat on the robot and ran the camera and arm code, with a GPU available for detection and mapping later.</li>
+            <li><strong>HiWonder mecanum chassis.</strong> You can see the aluminum frame which has been useful for mounting parts securely. I also purchased from HiWonder four geared JGB37-528 motors with encoders, wheels and a four-channel driver.</li>
+            <li><strong>Waveshare RoArm-M2-S.</strong> It came with a claw, an ESP32 controller and five servos on one serial bus. I chose this specifically because it can lift heavy items relative to its size: two of its servos drive the shoulder. I could send commands from the Jetson over USB and get joint position and load back. <a class="text-blue-400 hover:underline" href="https://www.waveshare.com/product/roarm-m2-s.htm">Arm specs</a></li>
+            <li><strong>RealSense D455 and Jetson Orin Nano.</strong>The Jetson sat on the robot and ran the camera and arm code, with a GPU available for detection and mapping later. With the D455 I planned to extract 3D poses from 2D detections by segmenting the point clouds using the 2D bounding box and a median depth window.</li>
         </ul>
 
         <h2>Power and wiring</h2>
-        <p class="text-gray-300">I wired one 3-cell LiPo to a distribution board. The arm and Jetson got their own branches off the board, and an adjustable buck converter fed the wheel driver. The Jetson talked to the wheel driver over I²C through a level shifter. The arm and camera each had a USB connection. The rest of the parts list was a main power switch and a 3D-printed bracket.</p>
+        <p class="text-gray-300">I wired one 3-cell LiPo to a distribution board. The arm and Jetson got their own branches off the board, and an adjustable buck converter fed the wheel driver. The Jetson talked to the wheel driver over I²C through a level shifter because one side needs 3V, the other 5V.</p>
 
         <figure class="my-6">
             <a href="media/stage1-wiring.png">
                 <img src="media/stage1-wiring.png" alt="Original schematic showing the battery, distribution board, wheel driver and buck converter, I²C level shifter, arm, camera and Jetson" class="w-full max-w-xl mx-auto rounded-lg border border-gray-800 bg-white">
             </a>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">My original wiring drawing. Click it to read the pin labels.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">My original wiring diagram.</figcaption>
         </figure>
 
-        <p class="text-gray-300">The first thing I noticed on the floor was how much the little hard wheels shook the robot on a straight run. I expected some vibration from the rollers. Seeing it in the video made me wonder what that would do to the camera. It ended up mattering both for estimating the robot’s motion and for reading depth. Those were the next two things I had to get working.</p>
+        <p class="text-gray-300">The first thing I noticed on the floor was how much the mecanum wheels shook the robot on a straight run. I immediately knew this would hurt vSLAM's performance a lot, and it indeed did.</p>
         <p class="mt-4 text-sm"><a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">Next: a classical robot stack on the Jetson →</a></p>
     </article>
 

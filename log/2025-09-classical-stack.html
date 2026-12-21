@@ -61,6 +61,13 @@
             </figure>
         </div>
 
+        <figure class="my-6">
+            <video controls playsinline muted preload="metadata" poster="media/stage1-trash-pick-place-poster.jpg" class="w-full rounded-lg border border-gray-800 aspect-video object-cover">
+                <source src="media/stage1-trash-pick-place.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">A simple pick and place demo: picking up trash and throwing it in the bin.</figcaption>
+        </figure>
+
         <h2>What I built</h2>
         <ol class="list-decimal pl-6 space-y-2 text-gray-300">
             <li><strong>Arm and grasping.</strong> Got the arm working over serial and did some scripted pick-and-place, then added GG-CNN to predict grasp poses from the depth image.</li>
@@ -85,9 +92,8 @@
 
         <h2>Depth problems I hit later</h2>
         <ul class="list-disc pl-6 space-y-2 text-gray-300">
-            <li><strong>Holes near the floor.</strong> The D455 loses a lot of depth on the floor right in front of the robot because it's looking at it at such a low angle. For the lookup right before a pick, I start with a small window at the center of the box and grow it, never past the box itself, until I have at least 8 valid pixels. Then I take the 30th percentile instead of the median, so it leans toward the closer surface (the object) over floor or background that got into the window.</li>
-            <li><strong>Size check.</strong> The detectors would fire on laundry bins, bags and sofa fabric. Once I have depth, the width of the box in meters is just its width in pixels × depth / fx, so anything wider than 55 cm gets thrown out.</li>
-            <li><strong>The IR dots and SLAM.</strong> The D455 projects IR dots to get depth on plain surfaces, but the dots move with the robot, so visual SLAM tracked them and thought the robot wasn't moving. I set the projector to switch on and off every other frame and split the stream: frames without dots go to SLAM as stereo pairs, and frames with dots go to depth for nvblox and perception.</li>
+            <li><strong>Size check.</strong> Without finetuning, open source detectors fire with high confidence on objects far away, thinking the couch far away may be a shirt lets say. Once I have depth, the width of the box in meters is just its width in pixels × depth / fx, so a size threshold can easily be set, but more practically far away objects are low in the robots queue of picks and confidence score will trend downwards as the robot approaches closer to the object.</li>
+            <li><strong>Holes near the floor.</strong> I should have mounted the D455 higher with a slight pitch pointed downwards towards the floor. Its field of view sometimes excludes objects close to the wheels, and depth performance in general is lower with closeup objects.</li>
         </ul>
 
         <h2>Why I moved on</h2>

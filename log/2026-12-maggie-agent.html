@@ -3,15 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maggie: an AI agent that runs the robot through tools — Aaron Horowitz</title>
-    <meta name="description" content="An AI agent picks things up off my floor using tools I wrote. The tools only report what they measured, and the agent decides whether a pickup worked.">
+    <title>Maggie: an AI agent that runs my robot through tools — Aaron Horowitz</title>
+    <meta name="description" content="How an AI agent runs my self-built home mobile manipulator through single-step physical tools, a deterministic 3D depth-voxel safety layer, and a live Gaussian-splat digital twin — clearing up to 10 toys autonomously in a lived-in apartment.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
-        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
-        code { color: #79c0ff; font-size: .9em; }
-        pre { background: #161b22; border: 1px solid #21262d; border-radius: .5rem; padding: .9rem 1rem; overflow-x: auto; font-size: .85rem; line-height: 1.5; color: #c9d1d9; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.25rem; margin: 2.5rem 0 .65rem; scroll-margin-top: 1.5rem; }
+        article h3 { color: #e6edf3; font-weight: 600; font-size: 1.02rem; margin: 1.4rem 0 .4rem; }
+        code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #79c0ff; font-size: .88em; }
+        pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; background: #161b22; border: 1px solid #21262d; border-radius: .6rem; padding: 1rem 1.1rem; overflow-x: auto; font-size: .83rem; line-height: 1.55; color: #c9d1d9; }
+        .panel { background: #161b22; border: 1px solid #21262d; border-radius: .65rem; }
+        .stat-val { font-variant-numeric: tabular-nums; color: #f0f6fc; font-weight: 700; font-size: 1.45rem; line-height: 1.2; }
+        .trace-box { background: #0f141b; border: 1px solid #263241; border-left: 3px solid #3fb950; border-radius: .55rem; padding: .9rem 1.05rem; }
+        .trace-meta { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; color: #3fb950; letter-spacing: .02em; }
+        .trace-quote { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; line-height: 1.55; color: #e6edf3; margin-top: .35rem; }
+        .pill { display: inline-block; font-size: .8rem; color: #8b949e; background: #161b22; border: 1px solid #21262d; border-radius: 9999px; padding: .2rem .7rem; text-decoration: none; transition: border-color .15s, color .15s; }
+        .pill:hover { border-color: #388bfd; color: #f0f6fc; }
+        video { background: #000; }
     </style>
 </head>
 <body class="p-3 sm:p-6">
@@ -35,43 +44,179 @@
 </div><!-- /site-header -->
 
     <article>
-        <p class="text-sm text-gray-500">Robot log · Stage 3</p>
+        <p class="text-sm text-gray-500">Robot log · Stage 3 · Updated Dec 2026</p>
         <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Maggie: an AI agent that runs my robot through tools</h1>
-        <p class="text-sm text-gray-400 mb-6">Jetson Orin, Waveshare RoArm-M2-S arm with a claw, mecanum base, wrist and front cameras</p>
+        <p class="text-sm text-gray-400 mb-4">Jetson Orin Nano · Waveshare RoArm-M2-S · RealSense D455 + global-shutter wrist camera · mecanum base + onboard rear bin · iOS 3D twin</p>
+
+        <nav aria-label="On this page" class="flex flex-wrap gap-2 mb-6">
+            <a class="pill" href="#highlights">CTO &amp; field moments</a>
+            <a class="pill" href="#architecture">Architecture</a>
+            <a class="pill" href="#realsense-discovery">Unannounced 10th toy</a>
+            <a class="pill" href="#ten-for-ten">10-item continuous run</a>
+            <a class="pill" href="#what-broke">What broke &amp; what mattered</a>
+            <a class="pill" href="#next">What's next</a>
+        </nav>
 
         <figure class="mb-6">
-            <img src="media/maggie-first-run-sock-held.jpg" alt="Front-camera view: the robot's claw holds a white sock in front of a wicker basket" class="w-full rounded-lg border border-gray-800">
-            <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run. This is the front camera picture right after the pickup, which the agent used to decide it was holding the sock.</figcaption>
+            <video controls playsinline preload="metadata" poster="media/maggie-flagship-4cam-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
+                <source src="media/maggie-flagship-4cam.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">100% autonomous runs in my apartment: overhead view, synced wrist camera, live iOS 3D digital twin, multi-item rear-bin batching, and a 10-item continuous tidy. Zero teleoperation.</figcaption>
+        </figure>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+            <div class="panel p-3.5">
+                <div class="stat-val">10 / 10</div>
+                <div class="text-xs text-gray-400 mt-1">Items picked &amp; released over basket in one continuous run</div>
+            </div>
+            <div class="panel p-3.5">
+                <div class="stat-val">94.7%</div>
+                <div class="text-xs text-gray-400 mt-1">Post-recalib floor pickups (18/19 judged; 18/18 scoop/sweep)</div>
+            </div>
+            <div class="panel p-3.5">
+                <div class="stat-val">6 → 0</div>
+                <div class="text-xs text-gray-400 mt-1">False-symmetry pose locks across 162 apartment replays</div>
+            </div>
+            <div class="panel p-3.5">
+                <div class="stat-val">0%</div>
+                <div class="text-xs text-gray-400 mt-1">Teleop — every drive, grasp, bin tuck, and recovery is autonomous</div>
+            </div>
+        </div>
+
+        <p class="text-gray-300">
+            After the <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> didn't generalize and the <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a> froze outside its training distribution, I switched approaches. Instead of one learned policy mapping pixels directly to motor commands, an AI agent (Claude, running over MCP) drives the robot one verified step at a time: look around, pick a target, run one physical operation, inspect the evidence, update its world model, and decide what comes next.
+        </p>
+        <p class="text-gray-300 mt-3">
+            The agent supplies high-level reasoning and recovery; everything underneath it is deterministic robotics software I wrote and keep hardening — calibration, kinematics, 3D depth-voxel safety, wheel watchdogs, and a live Gaussian-splat iOS companion app.
+        </p>
+
+        <h2 id="highlights">Living in a real apartment (supervised by our CTO)</h2>
+        <p class="text-gray-300 mb-4">
+            A tabletop lab benchmark never has a small poodle walking through the workspace, removing test objects before a run, or sticking her nose into the robot's rear catch bin to audit the stowed plushies. Testing in my actual living room with Kiki — our CTO (Chief Toy Officer) — exposed every brittle assumption faster than simulation ever could.
+        </p>
+        <figure class="mb-6">
+            <video controls playsinline preload="metadata" poster="media/maggie-cto-highlights-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
+                <source src="media/maggie-cto-highlights.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Field highlights across Overhead, RealSense D455 head RGB, and wrist camera: Kiki (Chief Toy Officer) removing staged items and inspecting the rear bin, closed-loop bin packing, an unplanned two-sock grasp, and an unannounced 10th toy.</figcaption>
+        </figure>
+
+        <h2 id="architecture">Architecture: honest tools over a deterministic safety layer</h2>
+        <p class="text-gray-300">
+            The single rule that made the agent reliable is that <strong>tools only report measurements, never success</strong>. Finishing a <code>pick</code> trajectory does not mean the claw is holding a sock. Every tool executes one atomic action and returns raw evidence: jaw angle, gripper servo load, wheel encoder counts, clearance status, and fresh before/after pictures from the wrist and RealSense cameras. The agent decides whether a grasp worked and logs the verdict; a blind second judge can re-score any attempt from images alone.
+        </p>
+
+<pre class="my-4">Prompt (iOS app / voice "Hey Jarvis")
+  │
+  ▼
+Claude Agent (MCP client) ── single-step tools (observe, locate, pick, stow, unload_and_drop, drive, wait, stop)
+  │
+  ▼
+Robot Server (Jetson Orin)
+  ├── Band 0 Safety Layer  ── live 5 cm RealSense depth voxels + fixed RoomPlan walls + mapped flat-toy keep-outs
+  ├── Arm &amp; Kinematics     ── RoArm-M2-S serial bus, 6-point camera-to-arm calibration, force/jaw hold checks
+  ├── Wheel Watchdog       ── isolated process stops base if server stalls; ramped I²C commands + retry telemetry
+  └── World Model &amp; Twin   ── 2D/3D pose relocalization + live object inventory streamed to iOS Gaussian-splat app</pre>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
+            <div class="panel p-4">
+                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Multi-item rear bin</h3>
+                <p class="text-sm text-gray-400 mt-1">Instead of one floor-to-basket trip per toy, Maggie batches 3–4 items into a 3D-printed rear catch bin, verifies each stow with the wrist camera, tucks perched items down, and reaches back to unload at the wicker basket.</p>
+            </div>
+            <div class="panel p-4">
+                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Band 0 depth safety</h3>
+                <p class="text-sm text-gray-400 mt-1">Every drive checks live 5 cm RealSense D455 voxels, permanent architectural walls, and mapped floor keep-outs for flat socks invisible to depth. Dynamic obstacles (people, dog) trigger immediate holds without waiting on an LLM turn.</p>
+            </div>
+            <div class="panel p-4">
+                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Live 3D digital twin</h3>
+                <p class="text-sm text-gray-400 mt-1">A custom iOS app renders the apartment splat, Maggie's CAD shell, live cameras, and tracked toy states (<code>floor</code> → <code>in_gripper</code> → <code>onboard_bin</code> → <code>wicker_basket</code>), alongside direct Stop, Hold, and mission controls.</p>
+            </div>
+        </div>
+
+        <p class="text-gray-300">
+            Two hardware gremlins forced most of the lower-level hardening along the way: a <a href="2026-12-wrist-camera-fault.html" class="text-blue-400 hover:underline">cracked feedback resistor on the wrist camera's 1.6 V rail</a> that produced zero frames with zero kernel errors, and a <a href="2026-12-wheel-driver-faults.html" class="text-blue-400 hover:underline">wheel driver that drops off I²C</a> under abrupt reversals or low battery.
+        </p>
+
+        <h2 id="realsense-discovery">How Maggie spotted an unannounced 10th toy</h2>
+        <p class="text-gray-300 mb-4">
+            During the 10-item run, while Maggie had her back turned picking up item #9, I tossed a 10th toy (a white lamb with red paws) onto the floor beside the basket without telling the agent — onto a patch of hardwood that had been clear minutes earlier. As Maggie drove back toward the basket holding #9, just the edge of the lamb slid into the far-left margin of her floor-level RealSense D455 camera (mounted 56 mm off the ground).
+        </p>
+
+        <figure class="mb-5">
+            <img src="media/maggie-realsense-10th-toy.jpg" alt="Split view showing Maggie approaching the wicker basket on the left and her RealSense D455 head camera spotting the red paws of a newly appeared lamb at the far-left edge on the right" class="w-full rounded-lg border border-gray-800">
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Exact discovery frame from run <code>20261220-214554</code>. The lamb's red paws appear at the far-left edge of the RealSense D455 RGB frame while Maggie finishes delivering item #9.</figcaption>
+        </figure>
+
+        <p class="text-gray-300 mb-3">
+            These are unedited reasoning lines logged directly to <code>transcript.jsonl</code> during live runs:
+        </p>
+
+        <div class="space-y-3 mb-6">
+            <div class="trace-box">
+                <div class="trace-meta">run 20261220-214554 · transcript.jsonl:666 · world-model discrepancy</div>
+                <div class="trace-quote">"A white lamb with red paws is now lying to the left, where the floor was clear before, so somebody or the dog put it there. I'll deliver the plush dog first, then get the lamb."</div>
+            </div>
+            <div class="trace-box">
+                <div class="trace-meta">run 20261221-001726 · transcript.jsonl:384 · autonomous wait(seconds=4)</div>
+                <div class="trace-quote">"The rope toy is just to my right, within reach. The dog has come down off the sofa on my left, so I'm holding still for a few seconds before I move the arm."</div>
+            </div>
+            <div class="trace-box">
+                <div class="trace-meta">run 20261221-001726 · transcript.jsonl:418 · policy boundary</div>
+                <div class="trace-quote">"The rope toy and lamb are both in my bin. The dog has just jumped onto the sofa with something white in its mouth, which I'll leave alone."</div>
+            </div>
+        </div>
+
+        <p class="text-gray-300">
+            After releasing item #9 over the wicker basket, Maggie backed up 300 mm, rotated 45° left to center the lamb in her RealSense view, scooped it on the first try, and dropped it visibly inside the basket.
+        </p>
+
+        <h2 id="ten-for-ten">Full 10-item continuous run (all 4 views synced)</h2>
+        <p class="text-gray-300 mb-4">
+            This four-camera cut synchronizes the overhead camera, RealSense D455 head RGB, wrist camera, live 3D twin, and timestamped tool calls across the full 10-item continuous run (<code>20261220-214554</code>).
+        </p>
+
+        <figure class="mb-5">
+            <video controls playsinline preload="metadata" poster="media/maggie-10for10-4cam-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
+                <source src="media/maggie-10for10-4cam.mp4" type="video/mp4">
+            </video>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Run <code>20261220-214554</code> at 2×: 20 min 19 s real time, 217 tool calls, ~$5.00 estimated API cost. Includes 3-for-3 first-try rear-bin unloads, a slip-and-re-grasp on the green chew stick, and recovery of the unannounced 10th lamb.</figcaption>
         </figure>
 
         <p class="text-gray-300">
-            After the <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> didn't generalize and the <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a>, I switched approaches. Instead of one learned policy doing everything, an AI agent (Claude) runs the robot one step at a time. It looks around, picks a target, runs one operation, checks what happened, logs it and goes again. I build everything it works with: the tools, the safety around them and the logging.
+            To keep the reporting honest: all 10 toys and socks were picked off the floor and released over the wicker basket with an empty rear bin verified afterward, but only the 10th item (the red-hat lamb) was visibly sticking above the rim in Maggie's cameras — neither onboard camera can see down to the bottom of the basket. In a faster follow-up run after tuning rear-bin unload bounds and drive ramps (<code>20261221-001726</code>), Maggie cleared 7/7 scattered toys off the floor in about 12.5 minutes (5 delivered into the basket, 2 stowed cleanly in the rear bin before low battery paused the wheel board).
         </p>
 
-        <h2>The tools</h2>
-        <p class="text-gray-300">
-            The agent has about fifteen tools, like look, locate, pick, carry, drop, drive, wipe, say, ask and stop. Each one makes a single attempt and sends back what it measured, with pictures. None of them retry, and none of them say whether a pickup worked, since the arm finishing a move doesn't mean it's holding anything. The agent decides that itself from the claw angle, the claw load and before and after pictures, then logs the result along with its evidence. A second model can also re-judge an attempt from just the pictures, without seeing what the first one decided.
-        </p>
-<pre>agent ── tools ─→ robot server ─→ safety checks ─→ arm
-                        ├─→ wheel program ─→ base
-                        └─→ cameras</pre>
-        <p class="text-gray-300 mt-3">
-            There's a lot around that too. A safety layer checks every command before it gets to the arm. A separate wheel program stops the base if the server exits, freezes or stops talking. There's a hold that makes every moving tool refuse until I lift it. A web page shows both cameras live, what the agent is aiming at, and what it's saying and asking. I can also give it missions by voice ("Hey Jarvis, …"), with the wake word and speech-to-text running on the robot.
-        </p>
+        <details class="panel p-4 my-6">
+            <summary class="cursor-pointer font-semibold text-gray-200 text-sm">Where Stage 3 started: the first single-sock run (3 min 37 s, 36 tool calls)</summary>
+            <div class="mt-4">
+                <figure class="mb-3">
+                    <img src="media/maggie-first-run-sock-held.jpg" alt="Front-camera view: the robot's claw holds a white sock in front of a wicker basket" class="w-full rounded-lg border border-gray-800">
+                    <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run: white sock with grey toe held in front of the wicker basket (jaw 3.016, claw load 168).</figcaption>
+                </figure>
+                <p class="text-sm text-gray-400">
+                    The very first autonomous mission was just one sock about 600 mm ahead, leaving a nearby plush alone. It drove 200 mm, grabbed the sock on the first try, carried it to the basket, paused on its own when the wrist camera caught Kiki's head beside the rim, and released it cleanly — 3 min 37 s, 36 tool calls, and ~$1.57.
+                </p>
+            </div>
+        </details>
 
+        <h2 id="what-broke">What broke, and what actually moved the needle</h2>
+        <p class="text-gray-300 mb-3">
+            Mining 166 judged hardware grasp attempts (from 628 total rows in <code>trials.jsonl</code>) and replaying real apartment logs turned several intuitions upside down:
+        </p>
+        <ul class="list-disc pl-6 space-y-2.5 text-gray-300">
+            <li><strong>Calibration beat every algorithm tweak.</strong> When the wrist camera mount drifted by +41 mm, floor pickup rate cratered to 46.9% (15/32). Right after a 6-touch recalibration, floor pickups jumped to <strong>94.7% (18/19)</strong> — 18/18 across <code>scoop</code>, <code>sweep</code>, and <code>down</code>. The log also disproved a reach limit I'd written into my own skill notes: Maggie went 4/4 on real picks at 408–426 mm.</li>
+            <li><strong>Ghost depth voxels at 275 mm.</strong> Earlier runs got stalled by invisible barriers over empty floor (33 of 38 safety blocks in one day). The cause was geometric: when Maggie backed away from the wicker basket, the camera saw past the lower voxels and erased them, while the basket's top rim at 275 mm sat above the camera's close-range vertical FOV and stayed frozen forever. Replacing blind expiry timers with 26-connected grounded-support clearing — and filtering saved scans against fixed architecture only so moved bar stools don't turn into permanent walls — solved it without disabling real obstacle checks.</li>
+            <li><strong>False-symmetry relocalization locks.</strong> Replaying 162 leave-one-out scans from my apartment uncovered 6 false-sure pose locks, including a mirror pose behind an interior wall. Rejecting poses outside carved free space, raising the minimum inlier share to 0.72, and requiring a clear margin over the runner-up peak dropped false-sure locks from <code>6 → 0</code>.</li>
+            <li><strong>Flat socks are invisible to depth.</strong> With the head camera 56 mm off the hardwood, a single pixel row covers ~47 mm of floor at 1 m — so picking a sock's center instead of its bottom edge projects 250 mm too far, and depth boxes grab the basket behind it. Snapping to bottom edges, only fusing depth when it agrees within 25% of the floor projection, and approaching far targets in two stages (stop ~600 mm short, look again closely, then pick) fixed both aiming and flat-toy keep-outs.</li>
+            <li><strong>Rear-bin backlash.</strong> Reaching behind the chassis carried a +12 mm <code>+Y</code> backlash that occasionally clamped the claw onto the tapered bin wall and slipped on lift. Constraining the grab grid inside the tapered interior and rotating spots after any lift slip turned bin unloads into clean first-try extractions.</li>
+        </ul>
 
-        <h2>First autonomous run</h2>
-        <p class="text-gray-300">
-            The mission was to pick up the white sock with the grey toe about 600 mm ahead, put it in the wicker basket by the sofa, and leave the fluffy white thing alone. The agent drove 200 mm, hovered, and got the sock on the first try (jaw at 3.016, claw load 168). It carried it to the basket, reached over the rim and let go. The whole run took 3 min 37 s and 36 tool calls, and cost about $1.57.
-        </p>
-        <p class="text-gray-300 mt-3">
-            It logged the delivery as <em>unclear</em>, which was right. The claw read empty and the sock wasn't on the floor, but neither camera can see into that basket. I checked and it was in there. Also, while the arm was over the basket, the wrist camera picked up my dog's head right next to it. The agent called <code>stop</code> on its own, waited for her to leave, and then opened the claw without moving the arm.
-        </p>
-
-        <h2>Where it's at</h2>
-        <p class="text-gray-300">
-            So far the attempt log has 64 pickup attempts on about 20 household objects (socks, sponges, plushies, a dog toy, a ball) and 15 floor-wiping attempts. That's just my development log. The objects, methods and code all changed along the way, so I'm not giving a success rate from it. Next I want a fixed set of objects and starting positions, judged the same way every time.
-        </p>
+        <h2 id="next">What's next</h2>
+        <ul class="list-disc pl-6 space-y-2.5 text-gray-300">
+            <li><strong>Upgrading the live 3D twin.</strong> Right now the wicker basket and bar stools are still baked statically from an older scan (so the basket's oversized box clips Maggie's front bumper in the app) and the arm uses approximate 2-link IK instead of live joint radians. Next up is moving movable furniture into live dynamic meshes, streaming exact servo angles <code>(b, s, e, t)</code>, fading moved inventory items when live vision sees empty floor, and rendering uninventoried depth clusters as frosted 3D silhouettes.</li>
+            <li><strong>Pushing repetition down into Band 1/2 skills.</strong> Running every micro-step through a frontier model works well for discovery and edge cases, but costs ~$5 and 200+ turns for 10 items. Compiling proven sequences like <code>pick_and_stow</code> and <code>empty_bin_into_basket</code> into deterministic local skills — while keeping the agent in charge of high-level planning and recovery — cuts a simulated 10-toy tidy from ~160+ LLM calls down to ~8 (~$0.20).</li>
+            <li><strong>Second chore on real hardwood (<code>wipe-floor</code>).</strong> Sponge wiping from a rear magnetic holster is passing in simulation; next is running it live on spills in the apartment.</li>
+        </ul>
     </article>
 
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
