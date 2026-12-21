@@ -45,7 +45,7 @@
 
     <article>
         <p class="text-sm text-gray-500">Robot log · Stage 3 · Updated Dec 2026</p>
-        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Maggie: deterministic robotics tools, supervised occasionally by an LLM</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Maggie: household cleaning robot harness</h1>
 
         <figure class="mb-6">
             <video controls playsinline preload="metadata" poster="media/maggie-full-2x-uncut-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
@@ -74,26 +74,26 @@
         </div>
 
         <p class="text-gray-300">
-            After the <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> didn't generalize and the <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a> froze outside its training distribution, I switched to a split architecture where <strong>deterministic robotics code owns almost everything, and an LLM is only woken up occasionally between actions</strong>.
+            After the <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> didn't generalize and the <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a> froze outside its training distribution, I switched to the approach many others are taking as LLMs improve, the agent harness. I found the greatest performance to be from an architecture in which <strong>deterministic robotics code owns almost everything, and an LLM is only woken up occasionally between actions</strong>.
         </p>
         <p class="text-gray-300 mt-3">
-            The LLM (Opus 5.5 in these runs) is never in a control loop. It never sends motor velocities, never computes joint trajectories, never runs real-time obstacle avoidance, and never owns safety. It sits completely outside the real-time stack — called intermittently after a physical tool finishes (roughly once every 5–10 seconds) to look at the returned camera snapshot and measurements, pick the next discrete task (for example, <code>pick("brown bear", "scoop")</code> or <code>stow</code>), or handle an unexpected edge case. In the 20-minute 10-item run below, <strong>929.3 of 1,219.1 seconds (76.2%)</strong> were spent strictly inside deterministic local code running on the Jetson Orin.
+            The LLM (Opus 5.5 in these runs) is never in a control loop. It never sends motor velocities, never computes joint trajectories, never runs real-time obstacle avoidance, and never owns safety. It sits completely outside the real-time stack, called intermittently after a physical tool finishes (roughly once every 5–10 seconds) to look at the returned camera snapshot and measurements, pick the next discrete task (for example, <code>pick("brown bear", "scoop")</code> or <code>stow</code>), or handle an unexpected edge case. In the 20-minute 10-item run below, <strong>929.3 of 1,219.1 seconds (76.2%)</strong> were spent strictly inside deterministic local code running on the Jetson Orin.
         </p>
 
         <h2 id="highlights">Living in a real apartment (supervised by our CTO)</h2>
         <p class="text-gray-300 mb-4">
-            A tabletop lab benchmark never has a small poodle walking through the workspace, removing test objects before a run, or sticking her nose into the robot's rear catch bin to audit the stowed plushies. Testing in my actual living room with Kiki — our CTO (Chief Toy Officer) — exposed every brittle assumption faster than simulation ever could.
+            A lab benchmark never has a small poodle walking through the workspace, removing test objects before a run, or sticking her nose into the robot's bin to audit the stowed toys. Testing in my actual living room with Kiki, our CTO (Chief Toy Officer), exposed bugs faster than a simulation ever could.
         </p>
         <figure class="mb-6">
             <video controls playsinline preload="metadata" poster="media/maggie-cto-highlights-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
                 <source src="media/maggie-cto-highlights.mp4" type="video/mp4">
             </video>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Field highlights across Overhead, RealSense D455 head RGB, and wrist camera: Kiki (Chief Toy Officer) removing staged items and inspecting the rear bin, closed-loop bin packing, an unplanned two-sock grasp, and an unannounced 10th toy.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Field highlights across Overhead, RealSense D455 head RGB, and wrist camera: Kiki (Chief Toy Officer) removing staged items and inspecting the bin, closed-loop bin packing, an unplanned two-sock grasp, and an unannounced 10th toy.</figcaption>
         </figure>
 
         <h2 id="architecture">Architecture: deterministic stack underneath, occasional LLM on top</h2>
         <p class="text-gray-300">
-            Almost all of the real robotics work happens locally and deterministically on the Jetson Orin. The LLM only acts as an asynchronous, low-frequency task planner between completed tool calls. The design rule that keeps the boundary honest is that <strong>tools only report raw measurements, never success</strong>: finishing a <code>pick</code> trajectory does not mean the claw is holding a sock. Each deterministic tool runs one bounded physical operation and hands back jaw angle, gripper servo torque, wheel encoder counts, clearance status, and before/after images so the supervisor (or a blind second judge) can verify what actually happened before queuing the next step.
+            Almost all of the real robotics work happens locally and deterministically on the Jetson Orin. The LLM only acts as an asynchronous, low-frequency task planner between completed tool calls. <strong>Tools only report raw measurements, never success</strong>: finishing a <code>pick</code> trajectory does not mean the claw is holding a sock. Each deterministic tool runs one bounded physical operation and hands back jaw angle, gripper servo torque, wheel encoder counts, clearance status, and before/after images so the supervisor (or a blind second judge) can verify what actually happened before queuing the next step.
         </p>
 
 <pre class="my-4">LLM Supervisor (Opus 5.5 over MCP · intermittent, called only between completed actions)
@@ -107,64 +107,18 @@ Deterministic On-Robot Stack (Jetson Orin · continuous real-time execution)
   ├── Arm &amp; Kinematics     ── RoArm-M2-S serial bus, 6-point camera-to-arm calibration, scoop/sweep/bin primitives
   └── World Model &amp; Twin   ── 2D/3D pose relocalization + live object inventory streamed to iOS Gaussian-splat app</pre>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5">
-            <div class="panel p-4">
-                <h3 class="!mt-0 text-sm uppercase tracking-wider text-green-400">Deterministic on-robot code (continuous)</h3>
-                <p class="text-sm text-gray-400 mt-1">Owns 100% of real-time perception, motion, and safety: wheel velocities and I²C ramps, live 5 cm RealSense depth-voxel clearing, immediate stops for dynamic obstacles, A* routing, RoArm inverse kinematics, 6-point calibration, floor projection, jaw/torque hold checks, relocalization, and hardware watchdogs.</p>
-            </div>
-            <div class="panel p-4">
-                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">LLM supervisor (intermittent, between steps)</h3>
-                <p class="text-sm text-gray-400 mt-1">Only wakes up after a tool returns to inspect the fresh images and sensor readings, choose the next high-level step (which toy to target, which grasp primitive to call, when to batch into the rear bin), and re-plan when the scene changes unexpectedly.</p>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
-            <div class="panel p-4">
-                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Multi-item rear bin</h3>
-                <p class="text-sm text-gray-400 mt-1">Instead of one floor-to-basket trip per toy, Maggie batches 3–4 items into a 3D-printed rear catch bin, verifies each stow with the wrist camera, tucks perched items down, and reaches back to unload at the wicker basket.</p>
-            </div>
-            <div class="panel p-4">
-                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Band 0 depth safety</h3>
-                <p class="text-sm text-gray-400 mt-1">Every drive checks live 5 cm RealSense D455 voxels, permanent architectural walls, and mapped floor keep-outs for flat socks invisible to depth. Dynamic obstacles (people, dog) trigger immediate holds without waiting on an LLM turn.</p>
-            </div>
-            <div class="panel p-4">
-                <h3 class="!mt-0 text-sm uppercase tracking-wider text-blue-400">Live 3D digital twin</h3>
-                <p class="text-sm text-gray-400 mt-1">A custom iOS app renders the apartment splat, Maggie's CAD shell, live cameras, and tracked toy states (<code>floor</code> → <code>in_gripper</code> → <code>onboard_bin</code> → <code>wicker_basket</code>), alongside direct Stop, Hold, and mission controls.</p>
-            </div>
-        </div>
-
         <p class="text-gray-300">
-            Two hardware gremlins forced most of the lower-level hardening along the way: a <a href="2026-12-wrist-camera-fault.html" class="text-blue-400 hover:underline">cracked feedback resistor on the wrist camera's 1.6 V rail</a> that produced zero frames with zero kernel errors, and a <a href="2026-12-wheel-driver-faults.html" class="text-blue-400 hover:underline">wheel driver that drops off I²C</a> under abrupt reversals or low battery.
+            Two hardware issues forced most of the lower-level hardening along the way: a <a href="2026-12-wrist-camera-fault.html" class="text-blue-400 hover:underline">cracked feedback resistor on the wrist camera's 1.6 V rail</a> that produced zero frames with zero kernel errors, and a <a href="2026-12-wheel-driver-faults.html" class="text-blue-400 hover:underline">wheel driver that drops off I²C</a> under abrupt reversals or low battery.
         </p>
 
         <h2 id="realsense-discovery">Where the occasional LLM call actually pays off: an unannounced 10th toy</h2>
         <p class="text-gray-300 mb-4">
-            Because the deterministic stack already handles driving, depth safety, localization, and grasping, the intermittent LLM calls mostly earn their keep on unexpected scene changes that would break a fixed state machine. During the 10-item run, while Maggie had her back turned picking up item #9, I tossed a 10th toy (a white lamb with red paws) onto the floor beside the basket without updating the prompt. Maggie's deterministic navigation drove her back to the basket holding #9 and returned a fresh RealSense D455 snapshot (mounted 56 mm off the floor) at the end of the move — with just the lamb's red paws visible at the far-left edge.
+            Because the deterministic stack already handles driving, depth safety, localization, and grasping, the intermittent LLM calls are most valuable following unexpected scene changes that would break a fixed state machine. During the 10-item run, while Maggie had her back turned picking up item #9, I tossed a 10th toy (a white lamb with red paws) onto the floor beside the basket without notifying the agent. Whie Maggie was navigating back to the basket holding #9, a RealSense D455 frame captured just the lamb's red paws visible at the far-left edge.
         </p>
 
         <figure class="mb-5">
             <img src="media/maggie-realsense-10th-toy.jpg" alt="Split view showing Maggie approaching the wicker basket on the left and her RealSense D455 head camera spotting the red paws of a newly appeared lamb at the far-left edge on the right" class="w-full rounded-lg border border-gray-800">
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Exact discovery frame returned to the supervisor at the end of a deterministic drive in run <code>20261220-214554</code>. The lamb's red paws appear at the far-left edge of the RealSense D455 RGB frame while Maggie finishes delivering item #9.</figcaption>
         </figure>
-
-        <p class="text-gray-300 mb-3">
-            When the LLM woke up between tools to inspect the returned image, it noticed the discrepancy and queued the lamb after #9 — then handed execution straight back to the deterministic <code>drop</code>, <code>drive</code>, <code>locate</code>, and <code>pick</code> tools. Note that real-time collision avoidance never waits on the LLM (Band 0 live depth stops the base locally on the Orin); the <code>wait</code> and sofa-boundary traces below are strictly high-level task decisions made between completed steps:
-        </p>
-
-        <div class="space-y-3 mb-6">
-            <div class="trace-box">
-                <div class="trace-meta">run 20261220-214554 · transcript.jsonl:666 · world-model discrepancy</div>
-                <div class="trace-quote">"A white lamb with red paws is now lying to the left, where the floor was clear before, so somebody or the dog put it there. I'll deliver the plush dog first, then get the lamb."</div>
-            </div>
-            <div class="trace-box">
-                <div class="trace-meta">run 20261221-001726 · transcript.jsonl:384 · autonomous wait(seconds=4)</div>
-                <div class="trace-quote">"The rope toy is just to my right, within reach. The dog has come down off the sofa on my left, so I'm holding still for a few seconds before I move the arm."</div>
-            </div>
-            <div class="trace-box">
-                <div class="trace-meta">run 20261221-001726 · transcript.jsonl:418 · policy boundary</div>
-                <div class="trace-quote">"The rope toy and lamb are both in my bin. The dog has just jumped onto the sofa with something white in its mouth, which I'll leave alone."</div>
-            </div>
-        </div>
 
         <p class="text-gray-300">
             After releasing item #9 over the wicker basket, Maggie backed up 300 mm, rotated 45° left to center the lamb in her RealSense view, scooped it on the first try, and dropped it visibly inside the basket.
@@ -181,23 +135,6 @@ Deterministic On-Robot Stack (Jetson Orin · continuous real-time execution)
             </video>
             <figcaption class="mt-2 text-center text-sm text-gray-500">Run <code>20261220-214554</code> at 2×: 20 min 19 s real time, 217 tool calls, ~$5.00 estimated API cost. Includes 3-for-3 first-try rear-bin unloads, a slip-and-re-grasp on the green chew stick, and recovery of the unannounced 10th lamb.</figcaption>
         </figure>
-
-        <p class="text-gray-300">
-            To keep the reporting honest: all 10 toys and socks were picked off the floor and released over the wicker basket with an empty rear bin verified afterward, but only the 10th item (the red-hat lamb) was visibly sticking above the rim in Maggie's cameras — neither onboard camera can see down to the bottom of the basket. In a faster follow-up run after tuning rear-bin unload bounds and drive ramps (<code>20261221-001726</code>), Maggie cleared 7/7 scattered toys off the floor in about 12.5 minutes (5 delivered into the basket, 2 stowed cleanly in the rear bin before low battery paused the wheel board).
-        </p>
-
-        <details class="panel p-4 my-6">
-            <summary class="cursor-pointer font-semibold text-gray-200 text-sm">Where Stage 3 started: the first single-sock run (3 min 37 s, 36 tool calls)</summary>
-            <div class="mt-4">
-                <figure class="mb-3">
-                    <img src="media/maggie-first-run-sock-held.jpg" alt="Front-camera view: the robot's claw holds a white sock in front of a wicker basket" class="w-full rounded-lg border border-gray-800">
-                    <figcaption class="mt-2 text-center text-sm text-gray-500">First autonomous run: white sock with grey toe held in front of the wicker basket (jaw 3.016, claw load 168).</figcaption>
-                </figure>
-                <p class="text-sm text-gray-400">
-                    The very first autonomous mission was just one sock about 600 mm ahead, leaving a nearby plush alone. It drove 200 mm, grabbed the sock on the first try, carried it to the basket, paused on its own when the wrist camera caught Kiki's head beside the rim, and released it cleanly — 3 min 37 s, 36 tool calls, and ~$1.57.
-                </p>
-            </div>
-        </details>
 
         <h2 id="what-broke">What broke, and what actually moved the needle</h2>
         <p class="text-gray-300 mb-3">
