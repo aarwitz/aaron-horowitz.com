@@ -77,10 +77,10 @@
             After the <a href="2025-09-classical-stack.html" class="text-blue-400 hover:underline">classical stack</a> didn't generalize and the <a href="2026-07-pi0-sock-pick.html" class="text-blue-400 hover:underline">π0 fine-tune</a> froze outside its training distribution, I switched to the approach many others are taking as LLMs improve, the agent harness. I found the greatest performance to be from an architecture in which <strong>deterministic robotics code owns almost everything, and an LLM is only woken up occasionally between actions</strong>.
         </p>
         <p class="text-gray-300 mt-3">
-            The LLM (Opus 5.5 in these runs) is never in a control loop. It never sends motor velocities, never computes joint trajectories, never runs real-time obstacle avoidance, and never owns safety. It sits completely outside the real-time stack, called intermittently after a physical tool finishes (roughly once every 5–10 seconds) to look at the returned camera snapshot and measurements, pick the next discrete task (for example, <code>pick("brown bear", "scoop")</code> or <code>stow</code>), or handle an unexpected edge case. In the 20-minute 10-item run below, <strong>929.3 of 1,219.1 seconds (76.2%)</strong> were spent strictly inside deterministic local code running on the Jetson Orin.
+            The LLM (Opus 5.5 in these runs) is never in a control loop. It never sends motor velocities, never computes joint trajectories, never runs real-time obstacle avoidance, and never owns safety. It sits completely outside the real-time stack, called intermittently after a physical tool finishes (roughly once every 5–10 seconds) to look at the returned camera snapshot and measurements, pick the next discrete task (for example, <code>pick("brown bear", "scoop")</code> or <code>stow</code>), or handle an unexpected edge case.
         </p>
 
-        <h2 id="highlights">Living in a real apartment (supervised by our CTO)</h2>
+        <h2 id="highlights">Testing in a real apartment</h2>
         <p class="text-gray-300 mb-4">
             A lab benchmark never has a small poodle walking through the workspace, removing test objects before a run, or sticking her nose into the robot's bin to audit the stowed toys. Testing in my actual living room with Kiki, our CTO (Chief Toy Officer), exposed bugs faster than a simulation ever could.
         </p>
@@ -88,12 +88,12 @@
             <video controls playsinline preload="metadata" poster="media/maggie-cto-highlights-poster.jpg" class="w-full rounded-lg border border-gray-800 shadow-lg">
                 <source src="media/maggie-cto-highlights.mp4" type="video/mp4">
             </video>
-            <figcaption class="mt-2 text-center text-sm text-gray-500">Field highlights across Overhead, RealSense D455 head RGB, and wrist camera: Kiki (Chief Toy Officer) removing staged items and inspecting the bin, closed-loop bin packing, an unplanned two-sock grasp, and an unannounced 10th toy.</figcaption>
+            <figcaption class="mt-2 text-center text-sm text-gray-500">Field highlights across Overhead, RealSense D455 head RGB, and wrist camera: Kiki (Chief Toy Officer) removing staged items and inspecting the bin, bin packing, an unplanned two-sock grasp, and an unannounced 10th toy.</figcaption>
         </figure>
 
         <h2 id="architecture">Architecture: deterministic stack underneath, occasional LLM on top</h2>
         <p class="text-gray-300">
-            Almost all of the real robotics work happens locally and deterministically on the Jetson Orin. The LLM only acts as an asynchronous, low-frequency task planner between completed tool calls. <strong>Tools only report raw measurements, never success</strong>: finishing a <code>pick</code> trajectory does not mean the claw is holding a sock. Each deterministic tool runs one bounded physical operation and hands back jaw angle, gripper servo torque, wheel encoder counts, clearance status, and before/after images so the supervisor (or a blind second judge) can verify what actually happened before queuing the next step.
+            Almost all of the real robotics work happens locally and deterministically on the Jetson Orin. The LLM only acts as an asynchronous, low-frequency task planner between completed tool calls. <strong>Tools only report raw measurements, never success</strong>: finishing a <code>pick</code> trajectory does not mean the claw is holding a sock. Each deterministic tool runs one bounded physical operation and hands back jaw angle, gripper servo torque, wheel encoder counts, clearance status, and before/after images so the supervisor (LLM) can verify what actually happened before queuing the next step.
         </p>
 
 <pre class="my-4">LLM Supervisor (Opus 5.5 over MCP · intermittent, called only between completed actions)
@@ -136,9 +136,9 @@ Deterministic On-Robot Stack (Jetson Orin · continuous real-time execution)
             <figcaption class="mt-2 text-center text-sm text-gray-500">Run <code>20261220-214554</code> at 2×: 20 min 19 s real time, 217 tool calls, ~$5.00 estimated API cost. Includes 3-for-3 first-try rear-bin unloads, a slip-and-re-grasp on the green chew stick, and recovery of the unannounced 10th lamb.</figcaption>
         </figure>
 
-        <h2 id="what-broke">What broke, and what actually moved the needle</h2>
+        <h2 id="what-broke">What broke</h2>
         <p class="text-gray-300 mb-3">
-            Mining 166 judged hardware grasp attempts (from 628 total rows in <code>trials.jsonl</code>) and replaying real apartment logs turned several intuitions upside down:
+            Out of 166 judged hardware grasp attempts (from 628 total rows in <code>trials.jsonl</code>) and replaying real apartment logs:
         </p>
         <ul class="list-disc pl-6 space-y-2.5 text-gray-300">
             <li><strong>Calibration beat every algorithm tweak.</strong> When the wrist camera mount drifted by +41 mm, floor pickup rate cratered to 46.9% (15/32). Right after a 6-touch recalibration, floor pickups jumped to <strong>94.7% (18/19)</strong></li>
