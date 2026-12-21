@@ -50,6 +50,7 @@
 
   .edu .row { font-size: 9.6pt; margin-bottom: 1pt; }
   .edu .row b { font-weight: 700; }
+  .edu .sub { margin-bottom: 4pt; }
 </style>
 </head>
 <body>
@@ -61,15 +62,15 @@
 </header>
 
 <h2>Summary</h2>
-<p>Software engineer for factory automation. Four years at Cognex developing machine vision systems that run on production lines: firmware, operator tools, robot bin picking and machine tending, and tracing live failures from the screen down to the wiring. Co-founded a software company , checks the result and releases it.</p>
+<p>Software engineer for factory automation. Four years at Cognex developing machine vision systems that run on production lines: firmware, operator tools, robot bin picking and machine tending, and tracing live failures from the screen down to the wiring. Co-founded a software company that makes CI/CD simple enough for business owners and transforms operations into simple review & approve steps; sold for enough to fund development of our household robot.</p>
 
 <h2>Skills</h2>
 <table class="skills">
   <tr><td>Languages</td><td>C++, Python, C#/.NET, TypeScript / JavaScript, Swift, Bash, SQL</td></tr>
-  <tr><td>Plant integration</td><td>MQTT (v3.1.1 / v5, TLS / mTLS, LWT), Universal Robots (URScript), EtherNet/IP, PROFINET, Modbus TCP, FTP / SFTP, TCP/IP sockets</td></tr>
   <tr><td>Vision and AI</td><td>PyTorch, OpenCV, Eigen, ROS 2, Cognex In-Sight/ViDi/Designer/VisionPro/DataMan</td></tr>
-  <tr><td>Industrial</td><td>Universal Robots (URScript), Cognex In-Sight & Vision Pro, ROS 2, Isaac ROS (cuVSLAM, nvblox), Jetson Orin, Gazebo</td></tr>
-  <tr><td>Hardware</td><td>Oscilloscope, multimeter, power-rail and comms debugging, 3D printing, T-slot framing, STM32, I2C / UART / USB, motor control, SolidWorks</td></tr>
+  <tr><td>Industrial</td><td>Cognex In-Sight/VisionPro/DataMan, Universal Robots (URScript), ROS 2, Isaac ROS, Jetson Orin, Gazebo</td></tr>
+  <tr><td>Plant integration</td><td>MQTT, EtherNet/IP, PROFINET, Modbus TCP, FTP / SFTP, TCP/IP sockets</td></tr>
+  <tr><td>Hardware</td><td>Oscilloscope, multimeter, 3D printing, T-slot framing, STM32, I2C, motor control, SolidWorks</td></tr>
   <tr><td>Web and data</td><td>PostgreSQL, SQLite, Railway, Firebase, Node.js, React, Stripe, Cloudflare Workers</td></tr>
   <tr><td>Systems</td><td>Linux, Docker, GDB, CMake/Clang, GitHub Actions</td></tr>
 </table>
@@ -80,20 +81,20 @@
   <div class="row"><span><span class="org">Cognex</span> <span class="title">— Software Engineer</span></span><span class="when">Dec 2023 – May 2026</span></div>
   <div class="sub">In-Sight, Cognex's factory vision system · C++17, C# / WPF</div>
   <ul>
-    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/VisionTools/use-trainbead-tool.htm">TrainBead / InspectBead</a>:</b> co-developed vision algorithms such as for weld and glue-bead inspection and integrated them into tools that factory operators run themselves, owning them through deployment, testing, and maintenance.</li>
-    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/Help_ISVS/Content/Topics/utilities/enterprise-connectivity.htm">Enterprise Connectivity</a>:</b> built the bidirectional MQTT service that links In-Sight cameras to the plant network: a C++ publisher on its own thread, so the network never adds to inspection cycle time, and a C# side panel in In-Sight Vision Suite for picking which tool results to publish as typed metrics, built to a major automaker's API spec.</li>
-    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/syshealth.htm">In-Sight System Health</a>:</b> traced intermittent missed acquisitions on a customer's live line to a C++ reference-count leak that slowly starved the image-buffer pool, and fixed buffer ownership. Then built System Health end to end so the next failure is visible without an escalation: alarms that survive crashes and reboots, a 20,000-entry log of acquisition, I/O and PLC events, and memory trends. Shipped in In-Sight Vision Suite 26.1.</li>
+    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/VisionTools/use-trainbead-tool.htm">TrainBead / InspectBead</a>:</b> co-developed vision algorithms such as for weld and glue-bead inspection and integrated them into tools that factory operators can configure and optimize for their own parts and specifications.</li>
+    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/Help_ISVS/Content/Topics/utilities/enterprise-connectivity.htm">Enterprise Connectivity</a>:</b> built the bidirectional MQTT service that links vision systems to the plant network and the side panel in In-Sight Vision Suite for selecting tool results to publish as typed metrics, built to a major automaker's API spec.</li>
+    <li><b><a class="u" href="https://docs.cognex.com/isvs_2610/web/EN/InSight_Sheet/Content/Topics/Spreadsheet/syshealth.htm">In-Sight System Health</a>:</b> traced intermittent missed acquisitions on a customer's line to a C++ reference-count leak. Then built System Health end to end so the next failure is visible without an escalation: alarms that survive crashes and reboots, a 20,000-entry log of acquisition, I/O and PLC events, free memory, and laser temperature.</li>
     <li><b>Hardware-in-the-loop testing:</b> wrote device-side C++ for communication protocols, image acquisition and triggering, and device I/O on products including the <a class="u" href="https://docs.cognex.com/isvs_2520/web/EN/L38/Content/Topics/introduction/about.htm">In-Sight L38</a>, and built a bench that lines up oscilloscope captures of encoder pulses and camera triggers with GDB and kernel logs to trace timing faults.</li>
-    <li><b>Customer escalations:</b> owned difficult escalations end to end, finding root causes across GUI, firmware, inference and hardware. Ran demos in live production conditions.</li>
+    <li><b>Escalation Lead:</b> Owned any escalations not solved by tech support from reproducing to finding root causes across GUI, firmware, and hardware. Ran demos in live production conditions.</li>
   </ul>
 </div>
 
 <div class="role">
   <div class="row"><span><span class="org">Cognex</span> <span class="title">— Associate Software Engineer</span></span><span class="when">Jun 2022 – Dec 2023</span></div>
   <ul>
-    <li><b><a class="u" href="https://www.cognex.com/en/tools-and-resources/blogs-and-articles/your-bin-picking-robot-has-a-depth-problem">Automotive robot bin picking</a>:</b> built a machine-tending cell from scratch (T-slot frame, overhead In-Sight 3D camera, UR10, Robotiq gripper) and the C++ path from 3D pose to robot motion, meeting production targets for pick rate and accuracy. Found why picks landed at the wrong angle (PatMax3D roll-pitch-yaw vs. the UR10's axis-angle). Benchmarked competitors' systems and presented a partnership recommendation to executives both Cognex and comeptitor executives.</li>
-    <li><b><a class="u" href="https://www.cognex.com/en/products/logistics-solutions/slx-3816">Conveyor package detection</a>:</b> trained the model that runs on the SLX-3816 on about 100,000 labeled images to find side-by-side and overlapping packages, shipping labels and barcodes. Built a closed-loop pipeline that fine-tunes it in production, cutting customer optimization from weeks to minutes.</li>
-    <li><b><a class="u" href="https://aaron-horowitz.com/TextBasedPseudolabeling">Automatic labeling</a>:</b> hand labeling packages, barcodes and shipping labels was too slow and inconsistent to hit detection targets, so built a text-prompted labeler (Grounding DINO + SAM, rotated boxes) with Blender synthetic data. Labeling became 100x faster and F1 rose from 15% to 98% on new customer test sets.</li>
+    <li><b><a class="u" href="https://www.cognex.com/en/tools-and-resources/blogs-and-articles/your-bin-picking-robot-has-a-depth-problem">Automotive robot bin picking</a>:</b> built a machine-tending cell from scratch (T-slot frame, overhead In-Sight 3D camera, UR10, Robotiq gripper) and the C++ path from 3D pose to robot motion, meeting pick-rates for automotive applications. Found why picks landed at the wrong angle (PatMax3D roll-pitch-yaw vs. the UR10's axis-angle).</li>
+    <li><b><a class="u" href="https://www.cognex.com/en/products/logistics-solutions/slx-3816">Conveyor package detection</a>:</b> trained the model that runs on the SLX-3816 on about 100,000 labeled images to find side-by-side and overlapping packages, shipping labels and barcodes. Developed data-collection and finetuning workflow for operators, cutting their optimization time from weeks to minutes.</li>
+    <li><b><a class="u" href="https://aaron-horowitz.com/TextBasedPseudolabeling">Automatic labeling</a>:</b> eliminated hand labeling of bounding-boxes for detection datasets (packages, barcodes and shipping labels) by building a text-prompted labeler (Grounding DINO + SAM, rotated boxes). Labeling became 100x faster and F1 rose from 15% to 98% on new customer test sets.</li>
   </ul>
 </div>
 
@@ -101,9 +102,9 @@
   <div class="row"><span><span class="org">LIDI Solutions</span> <span class="title">— Co-Founder &amp; Software Engineer · <a href="https://lidisolutions.ai/">lidisolutions.ai</a></span></span><span class="when">Jan 2025 – Present</span></div>
   <ul>
     <li><b><a class="u" href="https://aaron-horowitz.com/log/2026-12-maggie-agent">Maggie</a>:</b> building a consumer home robot that picks things up and puts them away. An AI agent runs it through measured tools behind a safety layer, takes voice commands, and works from a 3D map of the home scanned with our iOS app.</li>
-    <li><b><a class="u" href="https://runtapp.com/">tapp</a>:</b> created an agent harness that lets AI agents operate and verify real iOS, Android, web and desktop apps. Developed it against thousands of apps where one agent planted bugs and a second, blind to them, had to find them. Its revenue funds Maggie.</li>
-    <li><b><a class="u" href="https://tm.lidisolutions.ai/">Work dispatch and release system</a>:</b> built the system the company runs on. People, machines and AI agents claim jobs from one prioritized queue; each job passes automated checks and review, risky ones wait for a person, and a controlled release puts them in production. 1,100+ jobs closed since October 2026.</li>
-    <li><b><a class="u" href="https://www.eliteinhomefitness.com/">Elite In-Home Fitness</a>:</b> built MONTRA (<a class="u" href="https://apps.apple.com/us/app/montrafit/id6776424748">iOS</a>, <a class="u" href="https://montrafit.com/">web</a>) and ResiLife (<a class="u" href="https://apps.apple.com/us/app/resilife/id6761442654">App Store</a>) from scratch for one of Massachusetts' largest fitness companies, and automated its operations with tapp. MONTRA runs with zero employees. LIDI is at $5K MRR with two engineering hires.</li>
+    <li><b><a class="u" href="https://runtapp.com/">tapp</a>:</b> created a harness used by agents to write end-to-end tests for iOS, Android, web and desktop apps. Developed it against thousands of apps where one agent planted bugs and a second, blind to them, had to find them.</li>
+    <li><b><a class="u" href="https://github.com/aarwitz/tm">Task Manager (tm)</a>:</b> built a task manager for multi-human/multi-agent collaboration. Agents claim jobs from one prioritized queue, pass automated CI checks and critical reviewer, risky ones wait for a person.</li>
+    <li><b><a class="u" href="https://www.eliteinhomefitness.com/">Elite In-Home Fitness</a>:</b> built MONTRA (<a class="u" href="https://apps.apple.com/us/app/montrafit/id6776424748">iOS</a>, <a class="u" href="https://montrafit.com/">web</a>) and ResiLife (<a class="u" href="https://apps.apple.com/us/app/resilife/id6761442654">App Store</a>) from scratch for one of Massachusetts' largest fitness companies, and automated its operations with tapp. MONTRA now runs with zero employees at $20K/MRR.</li>
     <li><b><a class="u" href="https://github.com/aarwitz/Fiducia">Fiducia</a>:</b> document-to-ledger pipeline, being built with an accounting firm. Turns trust and brokerage records into a balanced ledger where each entry traces back to its source record and cash must reconcile exactly.</li>
   </ul>
 </div>
@@ -132,8 +133,11 @@
 
 <h2>Education</h2>
 <div class="edu">
-  <div class="row"><span><b>Boston University, College of Engineering</b> — M.S. Mechanical Engineering, GPA 3.68</span><span class="when">2020 – 2022</span></div>
-  <div class="row"><span><b>Boston University, Questrom School of Business</b> — B.S. Business Administration, GPA 3.55</span><span class="when">2015 – 2019</span></div>
+  <div class="row"><span><b>Boston University, College of Engineering</b> — M.S. Mechanical Engineering</span><span class="when">2020 – 2022</span></div>
+  <div class="sub">Dynamics, Systems and Controls · GPA 3.68 · Coursework: Robot Motion Planning, Process Modeling and Control, Signals and Systems, Machine Design, Electricity and Magnetism I and II, Plasma Physics</div>
+  <div class="row"><span><b>Boston University, Questrom School of Business</b> — B.S. Business Administration, Finance, Cum Laude</span><span class="when">2015 – 2019</span></div>
+  <div class="sub">GPA 3.55 · Dean's List · Coursework: Operations, Information Systems, Quantitative Modeling, Computational Finance, Accounting</div>
+</div>
 </div>
 </body>
 </html>
