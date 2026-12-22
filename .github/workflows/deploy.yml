@@ -14,16 +14,24 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      # Until the repo secret exists, run the checks but skip the upload.
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Check site
         run: scripts/check-site.sh
       - name: Stage visitor files
         run: scripts/deploy-files.sh | rsync -a --files-from=- ./ "$RUNNER_TEMP/site/"
+      - name: No token yet
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set; skipped upload. Use scripts/deploy.sh."
       - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
         with:
           node-version: 22
       - name: Upload to Cloudflare Pages
+        if: env.HAS_TOKEN == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 6729a939101c819b5a656b06c3bb0d0b
