@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Static personal site served by Cloudflare Pages, project `aaron-horowitz` (domains aaron-horowitz.com and www; domain, DNS and hosting all in Aaron's Cloudflare account). Pushing to GitHub does NOT deploy. Deploy = commit, then `scripts/deploy.sh` (uploads HEAD from RSL with wrangler; RSL holds the API token). Only deploy with Aaron's approval. See `README.md` for adding a robot log entry.
+Static personal site served by Cloudflare Pages, project `aaron-horowitz` (domains aaron-horowitz.com and www; domain, DNS and hosting all in Aaron's Cloudflare account). Pushing `main` to GitHub deploys: `.github/workflows/deploy.yml` runs `check-site.sh` and uploads with wrangler (repo secret `CLOUDFLARE_API_TOKEN`, Pages-only token). So only push `main` with Aaron's approval. `scripts/deploy.sh` is the manual fallback (uploads HEAD from RSL, which holds its own token). Both use `scripts/deploy-files.sh` for the file list. See `README.md` for adding a robot log entry.
 
 ## Layout
 - `index.html`: intro, Robot log (newest first), Earlier work, About.

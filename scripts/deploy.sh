@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Manual fallback: pushing main deploys via .github/workflows/deploy.yml.
 # Deploy the committed site (HEAD) to Cloudflare Pages project "aaron-horowitz",
 # which serves aaron-horowitz.com and www.aaron-horowitz.com.
 #
@@ -13,12 +14,9 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 scripts/check-site.sh
 
-# Only files a visitor needs: skip repo docs, tooling, the log template and GitHub Pages leftovers.
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
-git ls-files \
-  | grep -vE '^(scripts/.*|README\.md|AGENTS\.md|CLAUDE\.md|\.gitattributes|\.gitignore|log/_template\.html|CNAME|\.nojekyll)$' \
-  > "$list"
+scripts/deploy-files.sh > "$list"
 
 remote_dir=site-deploy/aaron-horowitz.com
 ssh -o BatchMode=yes RSL "rm -rf ~/$remote_dir && mkdir -p ~/$remote_dir"
