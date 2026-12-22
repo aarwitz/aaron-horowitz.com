@@ -47,12 +47,7 @@
             <li><strong>Back on the floor.</strong> I got timeouts during starts and stops, and a couple in the middle of a turn. On another day the board disappeared after arm work, with the wheels stopped. A quick power cycle didn’t bring it back. Leaving it off longer did.</li>
         </ul>
 
-        <h2>Why I’m ramping it for now</h2>
-        <p class="text-gray-300">My original ramp zeroed out the little speed commands. It jumped from stopped straight to the first command above the cutoff, which is exactly the step I was trying to avoid. I lowered the cutoff so the wheel board actually gets the small steps. It makes for gentler starts and stops. I still keep the moves short and treat a missed reply or bad encoder reading as a drive fault.</p>
-
-        <h2>What I still need to measure</h2>
         <p class="text-gray-300">A brief power dip is my leading guess. The <a href="2025-06-initial-hardware.html" class="text-blue-400 hover:underline">arm and wheel driver share a battery</a>, and the voltage I have so far comes from the same board that stops answering. I want a scope trace of the motor input and the board’s logic supply at the same time, then a trace on the battery side of the buck converter. That should tell me whether the dip starts at the pack, across the converter, or on the board. I’ll pick a hardware change after I have that trace, then repeat the same floor runs with the same logging.</p>
-    </article>
 
     <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
 </div>
