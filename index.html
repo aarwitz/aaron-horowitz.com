@@ -49,7 +49,7 @@
             <a href="log/2026-12-wheel-driver-faults.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <div>
                     <p class="text-sm text-gray-500">Debugging</p>
-                    <h3 class="text-lg font-semibold text-white">The wheel driver that stops answering</h3>
+                    <h3 class="text-lg font-semibold text-white">Power droop causing motor board i2c errors</h3>
                     <p class="text-gray-400 text-[15px]">The board handled thousands of encoder reads on the bench, then stopped answering when I reversed the wheels. Ramping is my workaround while I figure out what the supply is doing.</p>
                 </div>
             </a>
@@ -57,7 +57,7 @@
                 <img src="log/media/wrist-camera-feedback-resistor.jpg" alt="Close-up of the camera's power board with a red box on a cracked resistor" class="w-full sm:w-44 h-32 object-cover object-[20%_45%] rounded-md flex-shrink-0">
                 <div>
                     <p class="text-sm text-gray-500">Debugging</p>
-                    <h3 class="text-lg font-semibold text-white">The wrist camera that went quiet</h3>
+                    <h3 class="text-lg font-semibold text-white">Wrist camera suddenly stopped returning frames</h3>
                     <p class="text-gray-400 text-[15px]">No errors anywhere, just zero frames. I went from the logs to the OS to a multimeter and found one sensor rail at 0.8 V instead of 1.6 V because of a cracked resistor.</p>
                 </div>
             </a>
@@ -72,7 +72,7 @@
             <a href="log/2026-09-gripper-servo-smoke.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <div>
                     <p class="text-sm text-gray-500">Debugging</p>
-                    <h3 class="text-lg font-semibold text-white">Smoking gripper servo</h3>
+                    <h3 class="text-lg font-semibold text-white">Burnt out the gripper servo</h3>
                     <p class="text-gray-400 text-[15px]">Tape between the claw’s fingers kept it from closing during homing. The gripper smoked, then the whole arm stopped answering. Replacing the servo was only the first step.</p>
                 </div>
             </a>

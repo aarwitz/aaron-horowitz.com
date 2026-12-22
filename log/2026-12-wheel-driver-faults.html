@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The wheel driver that stops answering — Aaron Horowitz</title>
+    <title>Power droop causing motor board i2c errors — Aaron Horowitz</title>
     <meta name="description" content="What I found when the HiWonder wheel driver dropped off I²C, why I ramp the motors now, and what I still need to measure.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
 
     <article>
         <p class="text-sm text-gray-500">Robot log · Debugging</p>
-        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">The wheel driver that stops answering</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">Power droop causing motor board i2c errors</h1>
 
         <p class="text-gray-300">Sometimes the robot starts to drive and a few seconds later tells me the motor driver is disconnected. It might answer again on the next attempt. Once it stayed off the I²C bus with its power light still on. The board is still in the robot. For now I drive in short bursts with a ramp up and down.</p>
 
