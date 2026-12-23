@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maggie in 3D: model and scan — Aaron Horowitz</title>
+    <meta name="description" content="An interactive 3D model of the robot, and a 3D scan of it with the shell off.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.7; background-color: #0d1117; color: #c9d1d9; -webkit-font-smoothing: antialiased; }
+        article h2 { color: #f0f6fc; font-weight: 700; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+        code { color: #79c0ff; font-size: .9em; }
+        #stage { position: relative; width: 100%; height: min(70vh, 560px); border-radius: .5rem; overflow: hidden; border: 1px solid #21262d; background: #f5f4ef; }
+        #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        #shellBtn { position: absolute; left: .75rem; bottom: .75rem; background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; border-radius: .375rem; padding: .45rem .8rem; font-size: .9rem; font-weight: 600; cursor: pointer; }
+        #shellBtn:disabled { opacity: .7; cursor: progress; }
+        #note { position: absolute; right: .75rem; bottom: .75rem; color: #57606a; font-size: .8rem; }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+<div class="max-w-3xl mx-auto">
+    <div id="site-header"><!-- generated from header.html by scripts/sync-header.py -->
+<style>
+  .site-nav { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem 1.5rem; padding:.5rem 0 1.25rem; margin-bottom:1.5rem; border-bottom:1px solid #21262d; }
+  .site-nav .brand { font-family: Inter, system-ui, sans-serif; font-weight:700; font-size:1.25rem; color:#f0f6fc; text-decoration:none; letter-spacing:.01em; }
+  .site-nav .links { display:flex; flex-wrap:wrap; gap:1.25rem; font-size:.95rem; }
+  .site-nav .links a { color:#8b949e; text-decoration:none; }
+  .site-nav .links a:hover { color:#58a6ff; }
+</style>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="../index.html">Aaron Horowitz</a>
+  <div class="links">
+    <a href="../AaronHorowitzResume.pdf">Resume</a>
+    <a href="https://github.com/aarwitz" target="_blank" rel="noopener">GitHub</a>
+    <a href="../about.html">About Me</a>
+  </div>
+</nav>
+</div><!-- /site-header -->
+
+    <article>
+        <p class="text-sm text-gray-500">Robot log · Hardware</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mb-6">Maggie in 3D: model and scan</h1>
+
+        <div id="stage" class="mb-6">
+            <canvas id="c" aria-label="3D view of the robot. Drag to turn it, scroll or pinch to zoom."></canvas>
+            <button id="shellBtn" type="button" aria-pressed="false" disabled>Loading…</button>
+            <span id="note">Drag to turn · scroll to zoom</span>
+        </div>
+
+        <p class="text-gray-300">This is the robot as a 3D model: the shell is drawn from its own print files, and the arm, wheels and cameras from measurements. "Take the shell off" swaps the model for a 3D scan of the real robot, made from photos before the shell was printed, so the wiring and boards underneath are visible. The scan stops partway along the arm.</p>
+
+        <p class="text-gray-300 mt-4">The model and the scan are Taylor Olsen-Vogt's, from the <a href="https://taylorolsen-vogt.com/mach-1.html" class="text-blue-400 hover:underline" target="_blank" rel="noopener">Mach 1 page</a>, where you can also drive it.</p>
+    </article>
+
+    <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+    </script>
+    <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './media/mach-1/robot.js';
+
+    const SCALE = 0.002;                       // scene units per millimetre (the model is in mm)
+    const SCAN = { url: 'media/mach-1/scan.splat', bytes: 10258208 };
+    const stage = document.getElementById('stage'), btn = document.getElementById('shellBtn');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf5f4ef);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 100);
+    camera.position.set(1.5, 1.05, 1.8);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.45, 0.1);
+    controls.enableDamping = true;
+    controls.minDistance = 0.5; controls.maxDistance = 6;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;   // stay above the floor
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+    const sun = new THREE.DirectionalLight(0xfff8f0, 2.4); sun.position.set(3.5, 8, 3); scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xe8f0ff, 0.6); fill.position.set(-3, 4, -2); scene.add(fill);
+    const grid = new THREE.GridHelper(20, 40, 0xb8b5ae, 0xc6c3bb);
+    grid.material.opacity = 0.55; grid.material.transparent = true; scene.add(grid);
+
+    const rig = new THREE.Group();             // the whole robot, standing on the floor
+    rig.scale.setScalar(SCALE);
+    scene.add(rig);
+
+    function resize() {
+        const w = stage.clientWidth, h = stage.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(stage); resize();
+
+    // Two-link arm: put the gripper at a rest position (mm: height, distance ahead), elbow kept high.
+    function poseArm(model, y, z) {
+        const L1 = Math.hypot(UPPER.z, UPPER.y), L2 = GRIP_LENGTH, LEAN = Math.atan2(UPPER.z, UPPER.y);
+        const tz = z - SHOULDER.z, ty = y - SHOULDER.y;
+        const d = Math.min(Math.max(Math.hypot(tz, ty), Math.abs(L1 - L2) + 2), L1 + L2 - 2);
+        const toward = Math.atan2(tz, ty);
+        const U = toward - Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+        const F = Math.atan2(Math.sin(toward) * d - Math.sin(U) * L1, Math.cos(toward) * d - Math.cos(U) * L1);
+        model.upper.rotation.x = U - LEAN;
+        model.fore.rotation.x = F - (U - LEAN);
+    }
+
+    // The scan is 10 MB, so it is fetched only when someone asks to see it.
+    let scan = null, scanOn = false, scanSort = 0;
+    async function loadScan(progress) {
+        const GS = await import('https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.min.js');
+        // Fetched here, not by the library: a host that compresses the file reports the compressed
+        // size, and the library takes that for the file size and fails.
+        const res = await fetch(SCAN.url);
+        if (!res.ok) throw new Error(SCAN.url + ': ' + res.status);
+        const reader = res.body.getReader(), chunks = [];
+        for (let got = 0; ;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value); got += value.length;
+            progress(Math.min(99, Math.round((got / SCAN.bytes) * 100)));
+        }
+        const viewer = new GS.DropInViewer({
+            gpuAcceleratedSort: false,
+            sharedMemoryForWorkers: false,     // needs headers a plain static host does not send
+            dynamicScene: true,
+            sphericalHarmonicsDegree: 0,
+            sceneRevealMode: GS.SceneRevealMode.Instant,
+        });
+        const url = URL.createObjectURL(new Blob(chunks));
+        await viewer.addSplatScene(url, { format: GS.SceneFormat.Splat, showLoadingUI: false, progressiveLoad: false });
+        URL.revokeObjectURL(url);
+        scene.add(viewer);
+        return viewer;
+    }
+    function showScan(on) {
+        scanOn = on;
+        if (scan) {
+            scan.visible = on;
+            const s = scan.getSplatScene(0);   // the scan is in the model's millimetres: place it like the model
+            rig.updateMatrixWorld(true);
+            rig.matrixWorld.decompose(s.position, s.quaternion, s.scale);
+        }
+        rig.visible = !on;
+        scanSort = 0;
+        btn.textContent = on ? 'Put the shell back on' : 'Take the shell off';
+        btn.setAttribute('aria-pressed', String(on));
+    }
+    btn.addEventListener('click', async () => {
+        if (!scan) {
+            btn.disabled = true;
+            try { scan = await loadScan((p) => { btn.textContent = 'Loading the scan… ' + p + '%'; }); }
+            catch (e) { console.error(e); btn.textContent = 'The scan could not be loaded'; return; }
+            btn.disabled = false;
+            showScan(true);
+        } else showScan(!scanOn);
+    });
+
+    buildRobot(renderer).then((model) => {
+        rig.add(model.root);
+        poseArm(model, 484, 302);
+        btn.disabled = false; btn.textContent = 'Take the shell off';
+    }).catch((e) => { console.error(e); btn.textContent = 'The model could not be loaded'; });
+
+    let last = performance.now();
+    renderer.setAnimationLoop((now) => {
+        const dt = (now - last) / 1000; last = now;
+        controls.update();
+        if (scanOn && scan && (scanSort -= dt) <= 0) { scanSort = 0.25; scan.viewer.runSplatSort(true, true); }
+        renderer.render(scene, camera);
+    });
+    </script>
+
+    <p class="mt-12 mb-8 text-sm"><a href="../index.html#log" class="text-blue-400 hover:underline">← All robot log entries</a></p>
+</div>
+</body>
+</html>
