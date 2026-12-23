@@ -12,6 +12,19 @@
         .card { background: #161b22; border: 1px solid #21262d; border-radius: .6rem; }
         a.card:hover { border-color: #388bfd; }
         .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #58a6ff; }
+        /* The 3D window: small in its card, or large over the page once clicked. */
+        #m3d-stage { position: absolute; inset: 0; border-radius: .375rem; overflow: hidden; background: #f5f4ef; }
+        #m3d-stage.m3d-large { position: fixed; inset: 4vh 4vw; z-index: 50; border-radius: .6rem; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+        #m3d-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(1,4,9,.8); }
+        #m3d-backdrop[hidden], #m3d-stage [hidden] { display: none; }
+        #m3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        #m3d-open { position: absolute; inset: 0; width: 100%; background: transparent; cursor: zoom-in; display: flex; align-items: flex-start; justify-content: flex-end; padding: .35rem .5rem; }
+        #m3d-open span, #m3d-close { background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; border-radius: .375rem; width: 1.9rem; height: 1.9rem; line-height: 1.8rem; text-align: center; font-size: 1rem; }
+        #m3d-close { position: absolute; top: .75rem; right: .75rem; cursor: pointer; }
+        #m3d-shell { position: absolute; left: .5rem; bottom: .5rem; background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; border-radius: .375rem; padding: .3rem .6rem; font-size: .8rem; font-weight: 600; cursor: pointer; }
+        .m3d-large #m3d-shell { left: .75rem; bottom: .75rem; padding: .45rem .8rem; font-size: .9rem; }
+        #m3d-shell:disabled { opacity: .7; cursor: progress; }
+        #m3d-note { position: absolute; right: .75rem; bottom: .75rem; color: #57606a; font-size: .8rem; }
     </style>
 </head>
 <body class="p-3 sm:p-6">
@@ -38,19 +51,29 @@
     <section id="log" class="mb-14">
         <h2 class="eyebrow mb-3">Robot log</h2>
         <div class="space-y-4">
+            <div class="card flex flex-col sm:flex-row gap-4 p-4">
+                <div class="relative w-full sm:w-64 h-48 flex-shrink-0">
+                    <div id="m3d-stage">
+                        <canvas id="m3d-canvas" aria-label="3D view of the robot, turning slowly"></canvas>
+                        <button id="m3d-open" type="button" aria-label="Open the 3D view larger"><span aria-hidden="true">⤢</span></button>
+                        <button id="m3d-close" type="button" aria-label="Close the large 3D view" hidden>✕</button>
+                        <button id="m3d-shell" type="button" aria-pressed="false" disabled>Loading…</button>
+                        <span id="m3d-note" hidden>Drag to turn · scroll to zoom</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">3D</p>
+                    <h3 class="text-lg font-semibold text-white">Maggie in 3D</h3>
+                    <p class="text-gray-400 text-[15px]">Click the robot to open it larger and turn it around. "Take the shell off" swaps the model for a 3D scan of the real robot, made from photos before the shell was printed, so the wiring and boards show.</p>
+                    <p class="text-gray-500 text-sm mt-2">Model and scan by Taylor Olsen-Vogt, from the <a href="https://taylorolsen-vogt.com/mach-1.html" class="text-blue-400 hover:underline" target="_blank" rel="noopener">Mach 1 page</a>.</p>
+                </div>
+            </div>
             <a href="log/2026-12-maggie-agent.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
                 <img src="log/media/maggie-card-thumb.jpg" alt="Maggie with a sock in her claw and toys in her onboard bin, next to the wicker basket" class="w-full sm:w-44 h-32 object-cover rounded-md flex-shrink-0">
                 <div>
                     <p class="text-sm text-gray-500">Stage 3</p>
                     <h3 class="text-lg font-semibold text-white">Maggie: deterministic robotics tools, supervised occasionally by an LLM</h3>
                     <p class="text-gray-400 text-[15px]">Deterministic on-robot code handles driving, 3D depth-voxel safety, grasping, and mapping; an LLM is only woken up intermittently between actions for high-level planning and recovery — clearing up to 10 toys in a lived-in apartment.</p>
-                </div>
-            </a>
-            <a href="log/2026-12-maggie-3d.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
-                <div>
-                    <p class="text-sm text-gray-500">Hardware</p>
-                    <h3 class="text-lg font-semibold text-white">Maggie in 3D: model and scan</h3>
-                    <p class="text-gray-400 text-[15px]">Turn the robot around in your browser, then take the shell off to see a 3D scan of the wiring and boards underneath.</p>
                 </div>
             </a>
             <a href="log/2026-12-wheel-driver-faults.html" class="card flex flex-col sm:flex-row gap-4 p-4 transition">
@@ -127,5 +150,13 @@
 
     <footer class="text-center text-gray-600 text-sm pb-8">Aaron Horowitz</footer>
 </div>
+    <div id="m3d-backdrop" hidden></div>
+    <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+    </script>
+    <script type="module" src="log/media/mach-1/viewer.js"></script>
 </body>
 </html>
